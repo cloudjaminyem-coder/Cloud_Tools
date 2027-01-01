@@ -1,0 +1,11 @@
+node_modules
+dist
+captures
+test-results
+playwright-report
+*.local
+.env*
+# Jamais de fichiers de données réelles dans le dépôt
+sauvegarde-*.json
+*.xlsx
+!tests/parcours/achats-fictifs.xlsx

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Plan Azure revendeurs</title>
+<meta name="claude:search" content="Application en français qui aide un revendeur IT à développer son activité Microsoft Azure. On remplit un diagnostic en six étapes, puis on obtient un profil business, un plan d'actions sur 12 mois, une trajectoire à 3, 6 et 9 ans et des écrans Direction, Commerce, Marketing, Technique, Formation et Programmes Microsoft. Grand graphique vermillon sur fond blanc. Autres noms : simulateur CSP, business plan partenaire Azure.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#0d0b0a,#f6efec);--mute:light-dark(#5d5552,#b5a9a4);--line:light-dark(#d9d3d0,#3a302c);--soft:light-dark(#f4f1ef,#1f1714);--hot:#ff4a1c;--link:light-dark(#b32c06,#ff8a69)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px)}h2{font-size:30px}h3{font-size:22px}
+p{margin:0;max-width:68ch}small,.m{color:var(--mute);font-size:14px}a{color:var(--link)}
+.band{padding:clamp(28px,4vw,52px) max(16px,calc((100vw - 1200px)/2),4vw)}
+.band+.band{border-top:1px solid var(--line)}.soft{background:var(--soft)}
+.stackv{display:grid;gap:18px}.two{display:grid;gap:32px 48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+button,select,input{font:inherit;color:inherit;border-radius:0}
+button,.btn{min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);background:none;cursor:pointer;font-weight:600}
+button.p{background:var(--hot);border-color:var(--hot);color:#0d0b0a}
+button:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+input,select{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--mute);background:var(--bg)}
+header{background:var(--bg);border-bottom:1.5px solid var(--ink);position:sticky;top:0;z-index:5}
+.top{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;padding:10px max(16px,4vw)}
+.top b{font:800 22px/1 "Sofia Sans Condensed","Arial Narrow",sans-serif}.top select{width:auto;flex:1 1 150px;max-width:320px}
+.top small{margin-left:auto}
+nav{display:flex;overflow-x:auto;padding:0 max(8px,calc(4vw - 12px));scrollbar-width:none}
+nav a{flex:none;padding:11px 12px;color:var(--ink);text-decoration:none;font-weight:500;border-bottom:4px solid transparent}
+nav a[aria-current]{border-color:var(--hot);font-weight:600}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:480px;border-bottom:1.5px solid var(--ink)}
+.hero>.stackv{padding:clamp(24px,4vw,48px) 24px clamp(24px,4vw,48px) max(16px,4vw,calc((100vw - 1200px)/2));align-content:center}
+.bars{display:flex;align-items:flex-end;padding-top:56px}
+.bars button{flex:1;height:100%;padding:0;border:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;text-decoration:none}
+.bars b{font:800 clamp(18px,2.4vw,28px)/1 "Sofia Sans Condensed","Arial Narrow",sans-serif;white-space:nowrap;padding-bottom:6px;align-self:center}
+.bars button:last-child b{align-self:flex-end;padding-right:12px}
+.bars i{background:var(--hot);color:#0d0b0a;font-style:normal;font-size:14px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;min-height:34px}
+.bars [aria-pressed=true] i{background:light-dark(#0d0b0a,#f6efec);color:light-dark(#fff,#120d0b)}
+.next{background:var(--ink);color:var(--bg);padding:16px 20px;display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap}
+.next p{flex:1 1 200px;max-width:none}.next button{border-color:var(--bg)}
+.seg{display:flex;flex-wrap:wrap}.seg button{margin-right:-1.5px;padding:8px 14px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.row{display:grid;gap:4px 16px;padding:14px 0;border-top:1px solid var(--line)}
+.bar{height:14px;background:var(--line);position:relative}.bar>i{position:absolute;inset:0 auto 0 0;background:var(--hot)}.bar>u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.lr{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.dec{flex-wrap:nowrap}.dec button{flex:none}.lr strong{font-variant-numeric:tabular-nums}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:20px 28px}.kpi .big{font-size:40px}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary::-webkit-details-marker{display:none}summary::after{content:"";position:absolute;right:4px;top:18px;width:9px;height:9px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}[open]>summary::after{transform:translateY(5px) rotate(225deg)}summary{list-style:none;position:relative;cursor:pointer;padding:13px 32px 13px 0;font-weight:600;min-height:44px}details>div{padding:2px 0 20px;display:grid;gap:12px}
+ul,ol{margin:0;padding-left:20px;display:grid;gap:6px;max-width:72ch}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mute);font-weight:500}
+.scroll{overflow-x:auto}.scroll td,.scroll th{white-space:nowrap}
+.form{display:grid;gap:20px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:start}
+.form h3{grid-column:1/-1;margin-top:8px}.form label,.lab{display:grid;gap:5px;font-weight:500}.form label small{font-weight:400}
+fieldset{border:0;padding:0;margin:0;grid-column:1/-1}legend{padding:0 0 8px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips label{display:flex;grid-auto-flow:column;gap:8px;align-items:center;min-height:44px;padding:6px 14px;border:1.5px solid var(--mute);cursor:pointer;font-weight:500}
+.chips input,.tick input{width:20px;min-height:20px;height:20px;accent-color:var(--hot);margin:0;flex:none}.chips label:has(:checked){border-color:var(--ink);background:var(--soft)}
+.steps{display:flex;flex-wrap:wrap;gap:8px}.steps button{padding:8px 12px;border-color:var(--line);font-weight:500}.steps [aria-current]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.act{grid-template-columns:minmax(0,1fr) 140px;align-items:start}.act select{font-size:16px}.done strong{text-decoration:line-through;color:var(--mute)}
+.tick{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line);cursor:pointer;min-height:44px}
+blockquote{margin:0;padding:16px 18px;background:var(--soft);white-space:pre-wrap;max-width:72ch}.soft blockquote{background:var(--bg)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:460px;background:var(--ink);color:var(--bg);padding:14px 18px;z-index:9}#toast:empty{display:none}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero>.stackv{padding:24px 16px 12px}.bars{height:300px}.bars i{font-size:13px}.act{grid-template-columns:minmax(0,1fr)}.top small{margin-left:0}}
+@media(max-width:600px){header{position:static}nav{position:static}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute)}.scroll .name{position:sticky;inset-inline-start:0;background:var(--bg)}}
+</style></head><body>
+<header><div class="top"><b>Plan Azure revendeurs</b><select id="dossier" aria-label="Dossier revendeur"></select><button id="nouveau" data-a="nouveau">Nouveau dossier</button><small id="etat" role="status">Ouverture…</small></div>
+<nav id="nav" aria-label="Sections"></nav></header>
+<main id="vue"></main>
+<div id="toast" role="status"></div>
+<script src="data.js"></script><script src="engine.js"></script><script src="app.js"></script>
+</body></html>
