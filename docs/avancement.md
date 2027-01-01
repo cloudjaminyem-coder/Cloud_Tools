@@ -2,7 +2,7 @@
 
 | Lot | État |
 |---|---|
-| 1. Piloter | Construit, à tester par l'utilisateur. Mise en ligne en attente du service Azure |
+| 1. Piloter | Construit et publié à l'adresse de test de la pull request n° 1. À tester par l'utilisateur |
 | 2. Vendre | À faire |
 | 3. Chiffrer | À faire |
 | 4. Apprendre | À faire |
@@ -29,7 +29,7 @@
 
 ## Points ouverts
 - Le dépôt GitHub est public. Passage en privé conseillé, décision de l'utilisateur.
-- Créer le service Azure et le secret : voir `mise-en-ligne.md`.
+- Service Azure et secret en place (1er janvier 2027). L'adresse finale sera publiée après la fusion, avec l'accord de l'utilisateur.
 - Règle incentive (45 à 55 jours, 200 USD) et examens retirés : sources officielles trouvées, mais pages non ouvertes directement. Marquées « à confirmer ».
 - `npm audit` signale quatre alertes modérées dans un outil de construction (`glob`, via `workbox-build`). Rien de cela n'est livré dans le site. À revoir à chaque lot.
 - À essayer sur de vrais téléphones : installation, hors ligne, ajout à l'agenda.
