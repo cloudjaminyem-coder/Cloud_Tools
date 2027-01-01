@@ -16,7 +16,7 @@ export function EcranDiagnostic({ etape = 'entreprise' }: { etape?: string }) {
   const repondre = (valeurs: Record<string, Reponse | undefined>) => {
     const diagnostic = { ...d.revendeur.diagnostic };
     for (const [k, v] of Object.entries(valeurs)) { if (v === undefined) Reflect.deleteProperty(diagnostic, k); else diagnostic[k] = v; }
-    void modifier([poser('revendeurs', { ...d.revendeur, diagnostic })]);
+    void modifier([poser('revendeurs', { ...d.revendeur, diagnostic })], true);
   };
   const vides = e.champs.filter((c) => c.type === 'nombre' && !estRempli(r.valeurs, c.cle));
   return (

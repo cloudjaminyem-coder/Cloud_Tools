@@ -197,3 +197,24 @@ test('s’ouvre et enregistre hors ligne', async ({ page, context }) => {
   await page.reload();
   await expect(page.getByText('Action hors ligne')).toBeVisible();
 });
+
+test("stockage lent : rien ne s'affiche comme créé avant d'être enregistré", async ({ page }) => {
+  await demarrer(page, 'vide');
+  await ouvrirAjout(page, 'Un projet');
+  await page.getByLabel('Client', { exact: true }).fill('Client Démo');
+  await page.getByLabel('Prochaine action').fill('Appeler le décideur');
+  await page.getByLabel("Date de l'action").fill(dans(2));
+  // Une écriture longue occupe la base pendant une seconde et demie, comme sur un appareil lent.
+  await page.evaluate(() => new Promise<void>((pret) => {
+    const o = indexedDB.open('plan-azure');
+    o.onsuccess = () => {
+      const m = o.result.transaction([...o.result.objectStoreNames], 'readwrite').objectStore('meta'), fin = Date.now() + 1500;
+      const tenir = () => { m.get('version').onsuccess = () => { if (Date.now() < fin) tenir(); }; };
+      tenir(); pret();
+    };
+  }));
+  await page.getByRole('button', { name: 'Créer le projet' }).click();
+  await expect(page.locator('.prio').first()).toContainText('Appeler le décideur');
+  await page.reload();
+  await expect(page.locator('.prio').first()).toContainText('Appeler le décideur');
+});

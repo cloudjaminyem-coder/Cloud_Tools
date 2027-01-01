@@ -7,8 +7,11 @@ import { donneesVides, dossierDe, reglagesInitiaux, type Donnees, type Dossier, 
 export type Etat = 'chargement' | 'prêt' | 'enregistrement' | 'enregistré' | 'erreur' | 'illisible';
 interface Magasin {
   etat: Etat; erreur: string; donnees: Donnees; reglages: Reglages; dossier: Dossier | undefined; auj: string;
-  /** Rend vrai quand tout est enregistré sur l'appareil. */
-  modifier(m: Modification[]): Promise<boolean>;
+  /**
+   * Enregistre, puis affiche. Rend vrai quand tout est enregistré sur l'appareil.
+   * `aussitot` affiche sans attendre : réservé aux cases et réponses, où deux gestes peuvent se suivre de près.
+   */
+  modifier(m: Modification[], aussitot?: boolean): Promise<boolean>;
   regler(r: Partial<Reglages>): void;
   remplacerTout(d: Donnees, r?: Partial<Reglages>): Promise<boolean>;
   brut(): Promise<unknown>;
@@ -24,7 +27,7 @@ export function FournisseurMagasin({ children }: { children: ReactNode }) {
   const [donnees, setDonnees] = useState(donneesVides);
   const [reglages, setReglages] = useState(reglagesInitiaux);
   const [auj, setAuj] = useState(() => jourLocal(new Date()));
-  const courantes = useRef(donnees), reglagesCourants = useRef(reglages);
+  const courantes = useRef(donnees), reglagesCourants = useRef(reglages), enCours = useRef(0);
 
   const poserDonnees = useCallback((d: Donnees) => { courantes.current = d; setDonnees(d); }, []);
   const poserReglages = useCallback((r: Reglages) => { reglagesCourants.current = r; setReglages(r); }, []);
@@ -57,11 +60,20 @@ export function FournisseurMagasin({ children }: { children: ReactNode }) {
     depot.current?.enregistrerReglages(suite).catch(() => { setErreur("Ce réglage n'a pas pu être enregistré."); setEtat('erreur'); });
   }, [poserReglages]);
 
-  const executer = useCallback(async (suite: Donnees, ecrire: (d: Depot) => Promise<void>) => {
+  // Fermer pendant une écriture ferait perdre la saisie : le navigateur demande confirmation.
+  useEffect(() => {
+    const retenir = (e: BeforeUnloadEvent) => { if (enCours.current > 0) e.preventDefault(); };
+    window.addEventListener('beforeunload', retenir);
+    return () => { window.removeEventListener('beforeunload', retenir); };
+  }, []);
+
+  const executer = useCallback(async (suite: () => Donnees, ecrire: (d: Depot) => Promise<void>, aussitot = false) => {
     if (!depot.current) return false;
-    poserDonnees(suite); setEtat('enregistrement');
+    if (aussitot) poserDonnees(suite());
+    setEtat('enregistrement'); enCours.current += 1;
     try {
       await ecrire(depot.current);
+      if (!aussitot) poserDonnees(suite());
       setEtat('enregistré'); setErreur('');
       if (!reglagesCourants.current.modifieDepuis) regler({ modifieDepuis: jourLocal(new Date()) });
       return true;
@@ -70,12 +82,12 @@ export function FournisseurMagasin({ children }: { children: ReactNode }) {
       await relire().catch(() => undefined);
       setErreur("L'enregistrement a échoué. L'espace de l'appareil est peut-être plein. Votre dernière modification n'est pas gardée."); setEtat('erreur');
       return false;
-    }
+    } finally { enCours.current -= 1; }
   }, [poserDonnees, regler, relire]);
 
-  const modifier = useCallback((m: Modification[]) => executer(appliquerEnMemoire(courantes.current, m), (d) => d.appliquer(m)), [executer]);
+  const modifier = useCallback((m: Modification[], aussitot?: boolean) => executer(() => appliquerEnMemoire(courantes.current, m), (d) => d.appliquer(m), aussitot), [executer]);
   const remplacerTout = useCallback(async (d: Donnees, r: Partial<Reglages> = {}) => {
-    const ok = await executer(d, (x) => x.remplacerTout(d));
+    const ok = await executer(() => d, (x) => x.remplacerTout(d));
     if (ok) { regler({ modifieDepuis: undefined, revendeurId: d.revendeurs[0]?.id, ...r }); setEtat('enregistré'); }
     return ok;
   }, [executer, regler]);

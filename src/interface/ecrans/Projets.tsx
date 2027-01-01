@@ -68,7 +68,7 @@ export function FicheProjet({ id }: { id: string }) {
   if (!p) return <Introuvable />;
   const c = d.clients.find((x) => x.id === p.clientId), ph = defPhase(p.phase), r = revenuProjet(p), ouvert = p.statut === 'ouvert', a = prochaineAction(p.id, d.actions), manque = pointsManquants(p).length;
   const actions = d.actions.filter((x) => x.projetId === p.id), modif = () => { ouvrir({ type: 'projet', id }); };
-  const cocher = (cle: string) => { void modifier([poser('projets', { ...p, points: p.points.includes(cle) ? p.points.filter((x) => x !== cle) : [...p.points, cle] })]); };
+  const cocher = (cle: string) => { void modifier([poser('projets', { ...p, points: p.points.includes(cle) ? p.points.filter((x) => x !== cle) : [...p.points, cle] })], true); };
   const supprimer = async () => { if (await modifier([...actions.map((x) => retirer('actions', x.id)), retirer('projets', p.id)])) aller('projets'); };
   return (
     <div className="pile large">
@@ -110,7 +110,7 @@ export function ListeActions({ actions, avecProjet = false }: { actions: Action[
   const rang = (a: Action) => {
     const p = avecProjet && a.projetId ? d.projets.find((x) => x.id === a.projetId) : undefined, qui = d.revendeur.equipe.find((e) => e.id === a.responsableId)?.nom, faite = a.statut === 'faite';
     return <li key={a.id} className="ligne" style={{ flexWrap: 'nowrap' }}>
-      <input type="checkbox" checked={faite} aria-label={`Fait : ${a.titre}`} onChange={() => { void modifier([poser('actions', { ...a, statut: faite ? 'ouverte' : 'faite', faiteLe: faite ? undefined : auj })]); }} />
+      <input type="checkbox" checked={faite} aria-label={`Fait : ${a.titre}`} onChange={() => { void modifier([poser('actions', { ...a, statut: faite ? 'ouverte' : 'faite', faiteLe: faite ? undefined : auj })], true); }} />
       <button type="button" className="rang" onClick={() => { ouvrir({ type: 'action', id: a.id }); }}><span><strong>{a.titre}</strong><br /><span className="gris">{[p && `${d.clients.find((c) => c.id === p.clientId)?.nom ?? ''}, ${nomOffre(p.offre).toLowerCase()}`, qui, SERVICES.find(([s]) => s === a.service)?.[1]].filter(Boolean).join(' · ')}</span></span>
         <span className={!faite && a.date < auj ? 'retard' : 'gris'} style={{ textAlign: 'right' }}>{faite ? 'Fait' : fDelai(a.date, auj)}</span></button></li>;
   };

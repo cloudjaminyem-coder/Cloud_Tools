@@ -17,6 +17,7 @@
 - Une note, un profil ou une trajectoire n'apparaît que si toutes les réponses utiles sont données. La v0 comptait une réponse absente comme zéro.
 - La trajectoire reprend les calculs de la v0 et part des contrats managés réels.
 - Le mode rendez-vous masque aussi le nom des autres revendeurs.
+- Une saisie s'affiche seulement une fois enregistrée sur l'appareil. Les cases et les réponses du diagnostic s'affichent aussitôt ; fermer pendant leur enregistrement demande confirmation.
 - Import : une ligne par client et par mois. Les lignes du même mois s'additionnent ; un montant déjà connu est remplacé, après aperçu.
 
 ## Dépendances

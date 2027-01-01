@@ -14,9 +14,9 @@ export function Apprendre() {
 
 export function EcranReglages() {
   const d = useDossier(), { reglages, regler, modifier, donnees } = useMagasin(), { ouvrir } = useFenetre(), [nom, setNom] = useState(''), [service, setService] = useState<string>('commerce'), r = d.revendeur;
-  const maj = (x: Partial<Revendeur>) => { void modifier([poser('revendeurs', { ...r, ...x })]); };
+  const maj = (x: Partial<Revendeur>) => { void modifier([poser('revendeurs', { ...r, ...x })], true); };
   const supprimer = () => { void modifier([...COLLECTIONS.filter((c) => c !== 'revendeurs').flatMap((c) => d[c as Exclude<typeof c, 'revendeurs'>].map((x) => retirer(c, x.id))), retirer('revendeurs', r.id)]).then((ok) => { if (ok) regler({ revendeurId: undefined, modeRdv: false }); }); };
-  const oter = (id: string) => { void modifier([poser('revendeurs', { ...r, equipe: r.equipe.filter((m) => m.id !== id) }), ...d.projets.filter((p) => p.responsableId === id).map((p) => poser('projets', { ...p, responsableId: undefined })), ...d.actions.filter((a) => a.responsableId === id).map((a) => poser('actions', { ...a, responsableId: undefined }))]); };
+  const oter = (id: string) => { void modifier([poser('revendeurs', { ...r, equipe: r.equipe.filter((m) => m.id !== id) }), ...d.projets.filter((p) => p.responsableId === id).map((p) => poser('projets', { ...p, responsableId: undefined })), ...d.actions.filter((a) => a.responsableId === id).map((a) => poser('actions', { ...a, responsableId: undefined }))], true); };
   return (
     <div className="pile large" style={{ maxWidth: 760 }}><h1>Réglages</h1>
       <section className="pile"><h2>Vous</h2><div className="duo">
