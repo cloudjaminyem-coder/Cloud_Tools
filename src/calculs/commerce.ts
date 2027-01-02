@@ -13,7 +13,9 @@ export function rythme(d: Dossier, auj: string): Rythme | undefined {
   const { depuis, lignes } = objectifs(d, auj), l = lignes.find((x) => x.cle === 'signatures'), h = hypotheses(reponses(d).valeurs);
   const cible = l?.cible ?? l?.propose;
   if (cible === undefined) return undefined;
-  const tauxRdv = h?.tRdv ?? TAUX.rdv, tauxSignature = h?.tSign ?? TAUX.signature, signes = l?.realise ?? 0, reste = Math.max(0, Math.ceil(cible - signes));
+  // Un taux saisi compte même si le reste du diagnostic est incomplet.
+  const saisi = (k: string) => { const v = d.revendeur.diagnostic[k]; return typeof v === 'number' && v > 0 ? v : undefined; };
+  const tauxRdv = saisi('h_tRdv') ?? h?.tRdv ?? TAUX.rdv, tauxSignature = saisi('h_tSign') ?? h?.tSign ?? TAUX.signature, signes = l?.realise ?? 0, reste = Math.max(0, Math.ceil(cible - signes));
   const suivant = plusMois(moisDe(depuis), 12), rendezVous = Math.ceil(reste / (tauxSignature / 100));
   const numero = (m: string) => Number(m.slice(0, 4)) * 12 + Number(m.slice(5));
   const mois = Math.max(1, numero(suivant) - numero(moisDe(auj)));

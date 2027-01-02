@@ -116,12 +116,13 @@ export function FormClient({ id }: { id?: string }) {
     const projets = d.projets.filter((p) => p.clientId === c.id);
     const ok = await modifier([
       ...d.actions.filter((a) => projets.some((p) => p.id === a.projetId)).map((a) => retirer('actions', a.id)), ...projets.map((p) => retirer('projets', p.id)),
+      ...d.estimations.filter((e) => projets.some((p) => p.id === e.projetId)).map((e) => poser('estimations', { ...e, projetId: undefined })), ...d.audits.filter((a) => a.clientId === c.id).map((a) => retirer('audits', a.id)),
       ...d.consommations.filter((x) => x.clientId === c.id).map((x) => retirer('consommations', x.id)), retirer('clients', c.id)]);
     if (ok) { fermer(); aller('projets', 'clients'); }
   };
   return (
     <Dialogue titre={c ? 'Modifier le client' : 'Nouveau client'}>
-      <Formulaire bouton="Enregistrer" valider={valider} pied={c && <Supprimer quoi="ce client, ses projets et sa consommation" agir={() => { void supprimer(); }} />}>
+      <Formulaire bouton="Enregistrer" valider={valider} pied={c && <Supprimer quoi="ce client, ses projets, ses audits et sa consommation" agir={() => { void supprimer(); }} />}>
         <Champ nom="nom" libelle="Nom du client" defaut={c?.nom} />
         <Champ nom="secteur" libelle="Secteur" defaut={c?.secteur} options={[['', 'Non précisé'], ...SECTEURS]} />
         {!reglages.modeRdv && <Champ nom="grossiste" libelle="Grossiste" defaut={c?.grossiste} options={[['', 'Non précisé'], ...GROSSISTES.map((g) => [g, g] as const)]} />}

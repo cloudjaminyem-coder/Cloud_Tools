@@ -1,0 +1,561 @@
+{
+ "releveLe": "2027-01-02",
+ "region": "France Centre",
+ "source": "https://prices.azure.com/api/retail/prices",
+ "tailles": [
+  {
+   "nom": "B2ls v2",
+   "serie": "B",
+   "vcpu": 2,
+   "memoire": 4,
+   "linux": 0.044271,
+   "windows": 0.052901,
+   "reservation1": 0.026126,
+   "reservation3": 0.01681,
+   "plan1": 0.033646,
+   "plan3": 0.023464
+  },
+  {
+   "nom": "B2s v2",
+   "serie": "B",
+   "vcpu": 2,
+   "memoire": 8,
+   "linux": 0.088543,
+   "windows": 0.097547,
+   "reservation1": 0.052251,
+   "reservation3": 0.033656,
+   "plan1": 0.067293,
+   "plan3": 0.046928
+  },
+  {
+   "nom": "B4ls v2",
+   "serie": "B",
+   "vcpu": 4,
+   "memoire": 8,
+   "linux": 0.156638,
+   "windows": 0.17446,
+   "reservation1": 0.092511,
+   "reservation3": 0.059604,
+   "plan1": 0.119045,
+   "plan3": 0.083018
+  },
+  {
+   "nom": "B4s v2",
+   "serie": "B",
+   "vcpu": 4,
+   "memoire": 16,
+   "linux": 0.177273,
+   "windows": 0.194157,
+   "reservation1": 0.104503,
+   "reservation3": 0.067277,
+   "plan1": 0.134728,
+   "plan3": 0.093955
+  },
+  {
+   "nom": "B8ls v2",
+   "serie": "B",
+   "vcpu": 8,
+   "memoire": 16,
+   "linux": 0.313277,
+   "windows": 0.347981,
+   "reservation1": 0.185021,
+   "reservation3": 0.119172,
+   "plan1": 0.23809,
+   "plan3": 0.166037
+  },
+  {
+   "nom": "B8s v2",
+   "serie": "B",
+   "vcpu": 8,
+   "memoire": 32,
+   "linux": 0.354547,
+   "windows": 0.388313,
+   "reservation1": 0.209005,
+   "reservation3": 0.13459,
+   "plan1": 0.269456,
+   "plan3": 0.18791
+  },
+  {
+   "nom": "B16ls v2",
+   "serie": "B",
+   "vcpu": 16,
+   "memoire": 32,
+   "linux": 0.627491,
+   "windows": 0.695962,
+   "reservation1": 0.370149,
+   "reservation3": 0.238379,
+   "plan1": 0.476893,
+   "plan3": 0.33257
+  },
+  {
+   "nom": "B16s v2",
+   "serie": "B",
+   "vcpu": 16,
+   "memoire": 64,
+   "linux": 0.708156,
+   "windows": 0.777564,
+   "reservation1": 0.417904,
+   "reservation3": 0.26918,
+   "plan1": 0.538198,
+   "plan3": 0.375322
+  },
+  {
+   "nom": "B32ls v2",
+   "serie": "B",
+   "vcpu": 32,
+   "memoire": 64,
+   "linux": 1.254045,
+   "windows": 1.392862,
+   "reservation1": 0.740192,
+   "reservation3": 0.476686,
+   "plan1": 0.953074,
+   "plan3": 0.664644
+  },
+  {
+   "nom": "B32s v2",
+   "serie": "B",
+   "vcpu": 32,
+   "memoire": 128,
+   "linux": 1.416311,
+   "windows": 1.555128,
+   "reservation1": 0.835807,
+   "reservation3": 0.538324,
+   "plan1": 1.076396,
+   "plan3": 0.750645
+  },
+  {
+   "nom": "D2ls v5",
+   "serie": "Dl",
+   "vcpu": 2,
+   "memoire": 4,
+   "linux": 0.094733,
+   "windows": 0.181025,
+   "reservation1": 0.055892,
+   "reservation3": 0.036012,
+   "plan1": 0.067261,
+   "plan3": 0.044525
+  },
+  {
+   "nom": "D4ls v5",
+   "serie": "Dl",
+   "vcpu": 4,
+   "memoire": 8,
+   "linux": 0.189467,
+   "windows": 0.36205,
+   "reservation1": 0.111784,
+   "reservation3": 0.071988,
+   "plan1": 0.134521,
+   "plan3": 0.089049
+  },
+  {
+   "nom": "D8ls v5",
+   "serie": "Dl",
+   "vcpu": 8,
+   "memoire": 16,
+   "linux": 0.378934,
+   "windows": 0.724101,
+   "reservation1": 0.223567,
+   "reservation3": 0.144012,
+   "plan1": 0.269043,
+   "plan3": 0.178099
+  },
+  {
+   "nom": "D16ls v5",
+   "serie": "Dl",
+   "vcpu": 16,
+   "memoire": 32,
+   "linux": 0.757867,
+   "windows": 1.448201,
+   "reservation1": 0.447134,
+   "reservation3": 0.287989,
+   "plan1": 0.538086,
+   "plan3": 0.356198
+  },
+  {
+   "nom": "D32ls v5",
+   "serie": "Dl",
+   "vcpu": 32,
+   "memoire": 64,
+   "linux": 1.515734,
+   "windows": 2.896403,
+   "reservation1": 0.894269,
+   "reservation3": 0.575978,
+   "plan1": 1.076171,
+   "plan3": 0.712395
+  },
+  {
+   "nom": "D48ls v5",
+   "serie": "Dl",
+   "vcpu": 48,
+   "memoire": 96,
+   "linux": 2.273601,
+   "windows": 4.344604,
+   "reservation1": 1.341403,
+   "reservation3": 0.863967,
+   "plan1": 1.614257,
+   "plan3": 1.068593
+  },
+  {
+   "nom": "D64ls v5",
+   "serie": "Dl",
+   "vcpu": 64,
+   "memoire": 128,
+   "linux": 3.031468,
+   "windows": 5.792806,
+   "reservation1": 1.788538,
+   "reservation3": 1.151956,
+   "plan1": 2.152343,
+   "plan3": 1.42479
+  },
+  {
+   "nom": "D2s v5",
+   "serie": "D",
+   "vcpu": 2,
+   "memoire": 8,
+   "linux": 0.105051,
+   "windows": 0.191343,
+   "reservation1": 0.064779,
+   "reservation3": 0.041508,
+   "plan1": 0.079166,
+   "plan3": 0.054437
+  },
+  {
+   "nom": "D4s v5",
+   "serie": "D",
+   "vcpu": 4,
+   "memoire": 16,
+   "linux": 0.210102,
+   "windows": 0.382685,
+   "reservation1": 0.129665,
+   "reservation3": 0.082981,
+   "plan1": 0.158333,
+   "plan3": 0.108875
+  },
+  {
+   "nom": "D8s v5",
+   "serie": "D",
+   "vcpu": 8,
+   "memoire": 32,
+   "linux": 0.420204,
+   "windows": 0.765371,
+   "reservation1": 0.259222,
+   "reservation3": 0.165998,
+   "plan1": 0.316665,
+   "plan3": 0.217749
+  },
+  {
+   "nom": "D16s v5",
+   "serie": "D",
+   "vcpu": 16,
+   "memoire": 64,
+   "linux": 0.840407,
+   "windows": 1.530741,
+   "reservation1": 0.518552,
+   "reservation3": 0.33196,
+   "plan1": 0.633331,
+   "plan3": 0.435499
+  },
+  {
+   "nom": "D32s v5",
+   "serie": "D",
+   "vcpu": 32,
+   "memoire": 128,
+   "linux": 1.680814,
+   "windows": 3.061483,
+   "reservation1": 1.037103,
+   "reservation3": 0.66392,
+   "plan1": 1.266662,
+   "plan3": 0.870998
+  },
+  {
+   "nom": "D48s v5",
+   "serie": "D",
+   "vcpu": 48,
+   "memoire": 192,
+   "linux": 2.521221,
+   "windows": 4.592224,
+   "reservation1": 1.555548,
+   "reservation3": 0.99588,
+   "plan1": 1.899992,
+   "plan3": 1.306497
+  },
+  {
+   "nom": "D64s v5",
+   "serie": "D",
+   "vcpu": 64,
+   "memoire": 256,
+   "linux": 3.361628,
+   "windows": 6.122966,
+   "reservation1": 2.0741,
+   "reservation3": 1.327841,
+   "plan1": 2.533323,
+   "plan3": 1.741996
+  },
+  {
+   "nom": "E2s v5",
+   "serie": "E",
+   "vcpu": 2,
+   "memoire": 16,
+   "linux": 0.138817,
+   "windows": 0.225109,
+   "reservation1": 0.085658,
+   "reservation3": 0.054821,
+   "plan1": 0.093868,
+   "plan3": 0.065702
+  },
+  {
+   "nom": "E4s v5",
+   "serie": "E",
+   "vcpu": 4,
+   "memoire": 32,
+   "linux": 0.277634,
+   "windows": 0.450218,
+   "reservation1": 0.171316,
+   "reservation3": 0.109678,
+   "plan1": 0.187736,
+   "plan3": 0.131404
+  },
+  {
+   "nom": "E8s v5",
+   "serie": "E",
+   "vcpu": 8,
+   "memoire": 64,
+   "linux": 0.555269,
+   "windows": 0.900436,
+   "reservation1": 0.342632,
+   "reservation3": 0.21932,
+   "plan1": 0.375473,
+   "plan3": 0.262809
+  },
+  {
+   "nom": "E16s v5",
+   "serie": "E",
+   "vcpu": 16,
+   "memoire": 128,
+   "linux": 1.110538,
+   "windows": 1.800872,
+   "reservation1": 0.685156,
+   "reservation3": 0.438676,
+   "plan1": 0.750946,
+   "plan3": 0.525618
+  },
+  {
+   "nom": "E20s v5",
+   "serie": "E",
+   "vcpu": 20,
+   "memoire": 160,
+   "linux": 1.388172,
+   "windows": 2.25109,
+   "reservation1": 0.856472,
+   "reservation3": 0.548318,
+   "plan1": 0.938682,
+   "plan3": 0.657022
+  },
+  {
+   "nom": "E32s v5",
+   "serie": "E",
+   "vcpu": 32,
+   "memoire": 256,
+   "linux": 2.221076,
+   "windows": 3.601745,
+   "reservation1": 1.37042,
+   "reservation3": 0.877316,
+   "plan1": 1.501891,
+   "plan3": 1.051235
+  },
+  {
+   "nom": "E48s v5",
+   "serie": "E",
+   "vcpu": 48,
+   "memoire": 384,
+   "linux": 3.331614,
+   "windows": 5.402617,
+   "reservation1": 2.055576,
+   "reservation3": 1.315991,
+   "plan1": 2.252837,
+   "plan3": 1.576853
+  },
+  {
+   "nom": "E64s v5",
+   "serie": "E",
+   "vcpu": 64,
+   "memoire": 512,
+   "linux": 4.442152,
+   "windows": 7.203489,
+   "reservation1": 2.74084,
+   "reservation3": 1.754667,
+   "plan1": 3.003783,
+   "plan3": 2.10247
+  }
+ ],
+ "disques": {
+  "premium": [
+   {
+    "nom": "P4",
+    "go": 32,
+    "mois": 5.991558
+   },
+   {
+    "nom": "P6",
+    "go": 64,
+    "mois": 11.583642
+   },
+   {
+    "nom": "P10",
+    "go": 128,
+    "mois": 22.368335
+   },
+   {
+    "nom": "P15",
+    "go": 256,
+    "mois": 43.138931
+   },
+   {
+    "nom": "P20",
+    "go": 512,
+    "mois": 83.097125
+   },
+   {
+    "nom": "P30",
+    "go": 1024,
+    "mois": 153.400553
+   },
+   {
+    "nom": "P40",
+    "go": 2048,
+    "mois": 293.983867
+   },
+   {
+    "nom": "P50",
+    "go": 4096,
+    "mois": 562.403883
+   },
+   {
+    "nom": "P60",
+    "go": 8192,
+    "mois": 1073.676312
+   },
+   {
+    "nom": "P70",
+    "go": 16384,
+    "mois": 2045.106223
+   },
+   {
+    "nom": "P80",
+    "go": 32767,
+    "mois": 4090.212447
+   }
+  ],
+  "standard": [
+   {
+    "nom": "E4",
+    "go": 32,
+    "mois": 2.476199
+   },
+   {
+    "nom": "E6",
+    "go": 64,
+    "mois": 4.952399
+   },
+   {
+    "nom": "E10",
+    "go": 128,
+    "mois": 9.904798
+   },
+   {
+    "nom": "E15",
+    "go": 256,
+    "mois": 19.809595
+   },
+   {
+    "nom": "E20",
+    "go": 512,
+    "mois": 39.619191
+   },
+   {
+    "nom": "E30",
+    "go": 1024,
+    "mois": 79.238381
+   },
+   {
+    "nom": "E40",
+    "go": 2048,
+    "mois": 158.476762
+   },
+   {
+    "nom": "E50",
+    "go": 4096,
+    "mois": 316.953524
+   },
+   {
+    "nom": "E60",
+    "go": 8192,
+    "mois": 633.907049
+   },
+   {
+    "nom": "E70",
+    "go": 16384,
+    "mois": 1267.814097
+   },
+   {
+    "nom": "E80",
+    "go": 32767,
+    "mois": 2535.628195
+   }
+  ]
+ },
+ "sqlCoeurHeure": 0.093795,
+ "sauvegarde": {
+  "instanceMois": 9.379543,
+  "lrsGo": 0.026263,
+  "grsGo": 0.052525
+ },
+ "reseau": {
+  "ipHeure": 0.00469,
+  "vpnHeure": 0.19697,
+  "pareFeuHeure": 0.370492,
+  "bastionHeure": 0.178211,
+  "equilibreurHeure": 0.023449,
+  "sortie": [
+   {
+    "depuis": 0,
+    "go": 0
+   },
+   {
+    "depuis": 100,
+    "go": 0.081602
+   },
+   {
+    "depuis": 10335,
+    "go": 0.07785
+   },
+   {
+    "depuis": 51295,
+    "go": 0.065657
+   },
+   {
+    "depuis": 153695,
+    "go": 0.046898
+   },
+   {
+    "depuis": 512095,
+    "go": 0.046898
+   }
+  ]
+ },
+ "securite": {
+  "p1Heure": 0.006303,
+  "p2Heure": 0.018759,
+  "journaux": [
+   {
+    "depuis": 0,
+    "go": 0
+   },
+   {
+    "depuis": 5,
+    "go": 2.588754
+   }
+  ]
+ },
+ "snapshotGo": 0.049712
+}

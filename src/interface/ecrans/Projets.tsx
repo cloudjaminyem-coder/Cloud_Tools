@@ -18,6 +18,7 @@ import { useFenetre } from '../fenetre';
 import { telecharger } from '../fichiers';
 import { aller, lien } from '../navigation';
 import { RangEcheance } from './Accueil';
+import { montantRetenu } from './Estimation';
 
 const PAGES = [['projets', 'Projets'], ['projets/clients', 'Clients'], ['projets/actions', 'Actions'], ['projets/echeances', 'Échéances']] as const;
 
@@ -70,7 +71,9 @@ export function FicheProjet({ id }: { id: string }) {
   const c = d.clients.find((x) => x.id === p.clientId), ph = defPhase(p.phase), r = revenuProjet(p), ouvert = p.statut === 'ouvert', a = prochaineAction(p.id, d.actions), manque = pointsManquants(p).length;
   const actions = d.actions.filter((x) => x.projetId === p.id), modif = () => { ouvrir({ type: 'projet', id }); };
   const cocher = (cle: string) => { void modifier([poser('projets', { ...p, points: p.points.includes(cle) ? p.points.filter((x) => x !== cle) : [...p.points, cle] })], true); };
-  const supprimer = async () => { if (await modifier([...actions.map((x) => retirer('actions', x.id)), retirer('projets', p.id)])) aller('projets'); };
+  const estimations = d.estimations.filter((x) => x.projetId === p.id);
+  // Une estimation survit à son projet : elle redevient libre.
+  const supprimer = async () => { if (await modifier([...actions.map((x) => retirer('actions', x.id)), ...estimations.map((x) => poser('estimations', { ...x, projetId: undefined })), retirer('projets', p.id)])) aller('projets'); };
   return (
     <div className="pile large">
       <div className="pile">
@@ -100,6 +103,9 @@ export function FicheProjet({ id }: { id: string }) {
             <div className="ligne"><button type="button" onClick={modif}>Modifier</button>{ouvert && <button type="button" onClick={() => { ouvrir({ type: 'perdre', id }); }}>Projet perdu</button>}
               {p.statut === 'perdu' && <button type="button" onClick={() => { void modifier([poser('projets', { ...p, statut: 'ouvert', motifPerte: undefined, passages: [...p.passages, { vers: ph.nom, le: auj, raison: 'Projet rouvert' }] })]); }}>Rouvrir</button>}
               <Supprimer quoi="ce projet et ses actions" agir={() => { void supprimer(); }} /></div></section>
+          <section className="pile"><h2>{estimations.length ? 'Estimation Azure' : 'Pas encore estimé'}</h2>
+            {estimations.length > 0 && <ul className="liste">{estimations.map((x) => { const m = montantRetenu(x); return <li key={x.id}><a className="rang" href={lien('estimation', x.id)}><span><strong>{x.nom}</strong><br /><span className="gris">version {x.version}</span></span><span>{m === undefined ? 'À compléter' : `${fEuros(m)} / mois`}</span></a></li>; })}</ul>}
+            <div><button type="button" onClick={() => { ouvrir({ type: 'estimation', projetId: p.id }); }}>{estimations.length ? 'Nouvelle estimation' : 'Estimer ce projet'}</button></div></section>
           {p.passages.length > 0 && <details><summary>Historique</summary><ul className="liste">{p.passages.map((x, i) => <li key={i}>{fJour(x.le)} : {x.vers}{x.raison && <span className="gris">. {x.raison}</span>}</li>)}</ul></details>}
         </div>
       </div>
@@ -168,6 +174,7 @@ export function FicheClient({ id }: { id: string }) {
           <tr><th scope="row">Secteur</th><td className="droite" style={{ whiteSpace: 'normal' }}>{c.secteur ? libelle(SECTEURS, c.secteur) : <ACompleter agir={modif} />}</td></tr>
           {!reglages.modeRdv && <tr><th scope="row">Grossiste</th><td className="droite" style={{ whiteSpace: 'normal' }}>{c.grossiste || <ACompleter agir={modif} />}</td></tr>}</tbody></table>
           <div><button type="button" onClick={modif}>Modifier</button></div>
+          <h2>Audit de coûts</h2>{d.audits.filter((a) => a.clientId === id).map((a) => <p key={a.id}><a href={lien('audit', a.id)}>Audit du {fJour(a.le)}</a>, {pluriel(a.constats.length, 'constat')}</p>)}<div><button type="button" onClick={() => { ouvrir({ type: 'audit', clientId: id }); }}>Commencer un audit</button></div>
           <h2>{projets.length ? pluriel(projets.length, 'projet') : 'Aucun projet'}</h2>{projets.map((p) => p.statut === 'ouvert' ? <CarteProjet key={p.id} p={p} /> : <p key={p.id}><a href={lien('projet', p.id)}>{nomOffre(p.offre)}</a>, {p.statut}</p>)}</section>
       </div>
     </div>

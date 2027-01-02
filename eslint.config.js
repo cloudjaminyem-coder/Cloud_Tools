@@ -9,6 +9,7 @@ export default ts.config(
   ...ts.configs.strict,
   hooks.configs.flat.recommended,
   a11y.flatConfigs.recommended,
+  { files: ['scripts/**'], languageOptions: { globals: { console: 'readonly', fetch: 'readonly', process: 'readonly', URLSearchParams: 'readonly', setTimeout: 'readonly' } } },
   {
     files: ['src/**/*.{ts,tsx}'],
     rules: {

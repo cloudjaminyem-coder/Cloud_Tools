@@ -9,6 +9,7 @@ L'utilisateur est commercial, pas développeur : lui parler en français, sans j
 - `npm run dev` : ouvrir l'application en local
 - `npm run verifier` : types, règles, tests, construction et parcours. Obligatoire avant de dire « terminé »
 - `npm run tests` : calculs seulement. `npm run parcours` : Playwright, après `npm run build`. Captures dans `captures/`
+- `npm run prix` : refaire le relevé des prix publics Azure. Relire les écarts avant de l'enregistrer
 
 ## Travail par lots
 - Un lot par session et par branche. Construire uniquement le lot demandé.

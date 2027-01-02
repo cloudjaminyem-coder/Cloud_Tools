@@ -4,7 +4,7 @@ import { z } from 'zod';
 z.config({ jitless: true });
 
 /** Version du format des données. À augmenter avec une migration dans migrations.ts. */
-export const VERSION = 2;
+export const VERSION = 3;
 
 const jour = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const mois = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
@@ -28,6 +28,8 @@ export const sRevendeur = z.object({
   }),
   equipe: z.array(z.object({ id, nom: texte, service: sService })),
   voirMarges: z.boolean(),
+  /** Remise obtenue sur le prix public Azure, en %, par grossiste. Saisie une fois, reprise dans les estimations. */
+  remises: z.record(z.string(), z.number()).optional(),
 });
 export const sClient = z.object({ id, revendeurId: id, nom: texte, secteur: texte, grossiste: texte, contrat: sChiffre.optional() });
 export const sConsommation = z.object({ id, revendeurId: id, clientId: id, mois, montant: sChiffre });
@@ -54,10 +56,43 @@ export const sCampagne = z.object({
   cible: z.number().optional(), leads: z.number().optional(), rendezVous: z.number().optional(),
 });
 
+const quantite = z.number().int().min(1).max(1000);
+export const sServeur = z.object({
+  id, nom: texte, nombre: quantite, environnement: z.enum(['production', 'test']),
+  vcpu: z.number().positive(), memoire: z.number().positive(), disqueSysteme: z.number().positive(), disqueDonnees: z.number().positive().optional(),
+  systeme: z.enum(['windows', 'linux']), sql: z.boolean(),
+  heures: z.number().min(0).max(730),
+  /** « légère » : processeur peu sollicité, avec des pointes courtes. */
+  charge: z.enum(['soutenue', 'légère']),
+  /** « incertain » : aucun engagement avant 30 jours d'observation. */
+  usage: z.enum(['stable', 'évolutif', 'incertain']),
+  /** Taille Azure imposée. Absente, elle est choisie selon le processeur et la mémoire. */
+  taille: texte.optional(),
+});
+export const sEstimation = z.object({
+  id, revendeurId: id, nom: texte, projetId: id.optional(), creeLe: jour, serveurs: z.array(sServeur).max(200),
+  licenceWindows: z.boolean(), licenceSql: z.boolean(),
+  sauvegarde: z.object({ active: z.boolean(), volume: z.number().optional() }),
+  reseau: z.object({ sortie: z.number(), ip: z.number(), vpn: z.boolean(), pareFeu: z.boolean(), bastion: z.boolean() }),
+  securite: z.object({ defender: z.enum(['aucun', 'p1', 'p2']), journaux: z.number() }),
+  /** En % du prix public : ce que le revendeur ajoute pour son client. */
+  majoration: z.number(), grossiste: texte, contrat: z.number().optional(),
+  version: z.enum(['économique', 'recommandée', 'haute disponibilité']),
+});
+export const sConstat = z.object({
+  id, type: z.enum(['disque', 'ip', 'snapshot', 'machine', 'réservation']), ressource: texte, quantite,
+  disque: z.enum(['premium', 'standard']).optional(), go: z.number().optional(),
+  tailleActuelle: texte.optional(), tailleVisee: texte.optional(), systeme: z.enum(['windows', 'linux']).optional(),
+  cout: z.number().optional(), usage: z.number().optional(),
+  /** Montant mensuel lu sur la facture. Il remplace le calcul. */
+  economie: z.number().optional(), fait: z.boolean(),
+});
+export const sAudit = z.object({ id, revendeurId: id, clientId: id, le: jour, constats: z.array(sConstat).max(1000) });
+
 export const sDonnees = z.object({
   revendeurs: z.array(sRevendeur), clients: z.array(sClient), consommations: z.array(sConsommation), projets: z.array(sProjet),
   achatsVentes: z.array(sAchatVente), echeances: z.array(sEcheance), actions: z.array(sAction),
-  campagnes: z.array(sCampagne),
+  campagnes: z.array(sCampagne), estimations: z.array(sEstimation), audits: z.array(sAudit),
 });
 
 export type Origine = z.infer<typeof sOrigine>;
@@ -74,12 +109,17 @@ export type AchatVente = z.infer<typeof sAchatVente>;
 export type Echeance = z.infer<typeof sEcheance>;
 export type Action = z.infer<typeof sAction>;
 export type Campagne = z.infer<typeof sCampagne>;
+export type Serveur = z.infer<typeof sServeur>;
+export type Estimation = z.infer<typeof sEstimation>;
+export type IdVersion = Estimation['version'];
+export type Constat = z.infer<typeof sConstat>;
+export type Audit = z.infer<typeof sAudit>;
 export type Donnees = z.infer<typeof sDonnees>;
 export type Collection = keyof Donnees;
 
-export const COLLECTIONS: Collection[] = ['revendeurs', 'clients', 'consommations', 'projets', 'achatsVentes', 'echeances', 'actions', 'campagnes'];
+export const COLLECTIONS: Collection[] = ['revendeurs', 'clients', 'consommations', 'projets', 'achatsVentes', 'echeances', 'actions', 'campagnes', 'estimations', 'audits'];
 
-export const donneesVides = (): Donnees => ({ revendeurs: [], clients: [], consommations: [], projets: [], achatsVentes: [], echeances: [], actions: [], campagnes: [] });
+export const donneesVides = (): Donnees => ({ revendeurs: [], clients: [], consommations: [], projets: [], achatsVentes: [], echeances: [], actions: [], campagnes: [], estimations: [], audits: [] });
 
 export const ROLES = ['dirigeant', 'commercial', 'technique', 'marketing', 'distributeur'] as const;
 export const sReglages = z.object({
@@ -104,5 +144,6 @@ export function dossierDe(d: Donnees, revendeurId: string | undefined): Dossier 
   return {
     revendeur, clients: garder(d.clients), consommations: garder(d.consommations), projets: garder(d.projets),
     achatsVentes: garder(d.achatsVentes), echeances: garder(d.echeances), actions: garder(d.actions), campagnes: garder(d.campagnes),
+    estimations: garder(d.estimations), audits: garder(d.audits),
   };
 }

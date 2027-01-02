@@ -117,7 +117,19 @@ export function offresPrioritaires(r: Diagnostic): OffreNotee[] {
 export interface Hypotheses { nouveaux: number; accel: number; acr: number; contrat: number; svc: number; projet: number; perte: number; mAz: number; mSvc: number; mPro: number; tRdv: number; tSign: number; dispo: number }
 export const CLES_TRAJECTOIRE = ['metier', 'com', 'tech', 'clients', 'c_az900', 'offre', 'pipe', 'az', 'acr'];
 
-export function hypotheses(r: Diagnostic): Hypotheses | undefined {
+/** Hypothèses que l'utilisateur peut remplacer. Ses valeurs sont gardées avec le diagnostic, sous la clé « h_… ». */
+export const HYPOTHESES: readonly { cle: keyof Hypotheses; nom: string; unite: string; max?: number; min?: number; interne?: boolean }[] = [
+  { cle: 'nouveaux', nom: 'Nouveaux clients Azure, première année', unite: 'clients' }, { cle: 'accel', nom: 'Hausse annuelle des signatures', unite: '%', max: 200 },
+  { cle: 'acr', nom: 'Consommation Azure par nouveau client', unite: '€ / mois' }, { cle: 'contrat', nom: 'Nouveaux clients sous contrat managé', unite: '%', max: 100 },
+  { cle: 'svc', nom: 'Contrat managé par client', unite: '€ / mois' }, { cle: 'projet', nom: 'Projet initial par client', unite: '€' },
+  { cle: 'perte', nom: 'Clients perdus chaque année', unite: '%', max: 100 }, { cle: 'tRdv', nom: 'Leads qui donnent un rendez-vous', unite: '%', min: 1, max: 100 },
+  { cle: 'tSign', nom: 'Rendez-vous qui donnent une signature', unite: '%', min: 1, max: 100 }, { cle: 'dispo', nom: 'Temps technique disponible pour Azure', unite: '%', max: 100 },
+  { cle: 'mAz', nom: 'Marge sur la revente Azure', unite: '%', max: 100, interne: true }, { cle: 'mSvc', nom: 'Marge sur les contrats managés', unite: '%', max: 100, interne: true }, { cle: 'mPro', nom: 'Marge sur les projets', unite: '%', max: 100, interne: true },
+];
+/** Valeur d'un dollar en euros, tant que l'utilisateur n'a pas saisi la sienne. */
+export const USD_DEFAUT = 0.9;
+
+export function hypotheses(r: Diagnostic, corriger = true): Hypotheses | undefined {
   const commerce = notes(r).commerce.note;
   if (manquants(r, CLES_TRAJECTOIRE).length || commerce === undefined) return undefined;
   const top = offresPrioritaires(r).slice(0, 3);
@@ -126,10 +138,13 @@ export function hypotheses(r: Diagnostic): Hypotheses | undefined {
   const parVente = Math.max(n(r, 'com'), 0.5) * 3 * (0.5 + commerce / 100);
   const parTechnique = (Math.max(n(r, 'tech'), 0.5) * 210 * 0.2) / moyenne('jours');
   const parBase = Math.max(3, n(r, 'clients') * 0.1);
-  return {
+  const auto: Hypotheses = {
     nouveaux: Math.max(1, Math.round(Math.min(parVente, parTechnique, parBase))), accel: 15, acr: arrondir(moyenne('acr'), 10), contrat: 70,
     svc: arrondir(moyenne('svc'), 10), projet: arrondir(moyenne('projet'), 100), perte: 6, mAz: 10, mSvc: 45, mPro: 35, tRdv: 35, tSign: 25, dispo: 20,
   };
+  if (!corriger) return auto;
+  for (const { cle } of HYPOTHESES) { const v = num(r, `h_${cle}`); if (v !== undefined) auto[cle] = v; }
+  return auto;
 }
 
 export type Scenario = 'prudent' | 'cible' | 'ambitieux';
