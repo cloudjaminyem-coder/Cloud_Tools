@@ -1,5 +1,6 @@
 import type { Dossier, Service } from '../donnees/modele';
 import { debutExercice } from './dates';
+import { leadsObtenus } from './marketing';
 import { entonnoir, hypotheses, reponses } from './diagnostic';
 import { revenu } from './revenu';
 
@@ -17,7 +18,7 @@ export function objectifs(d: Dossier, auj: string): { depuis: string; lignes: Ob
   return { depuis, lignes: [
     ligne('direction', 'revenu', 'Revenu Azure mensuel', revenu(d).total),
     ligne('commerce', 'signatures', 'Projets signés', d.projets.filter((p) => p.signeLe && p.signeLe >= depuis).length, e?.signatures),
-    ligne('marketing', 'leads', 'Leads obtenus', o.leadsObtenus, e?.leads),
+    ligne('marketing', 'leads', 'Leads obtenus', leadsObtenus(d, depuis), e?.leads),
     ligne('technique', 'livraisons', 'Projets livrés', d.projets.filter((p) => p.livreLe && p.livreLe >= depuis).length, e?.signatures),
   ] };
 }

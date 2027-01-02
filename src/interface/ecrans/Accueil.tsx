@@ -25,7 +25,7 @@ export function useAgir() {
   return (c: Cible) => {
     if (c.type === 'projet') aller('projet', c.id);
     else if (c.type === 'action') ouvrir({ type: 'action', id: c.id });
-    else if (c.type === 'echeance') ouvrir({ type: 'echeance', id: c.id });
+    else if (c.type === 'echeance' || c.type === 'campagne') ouvrir({ type: c.type, id: c.id });
     else if (c.quoi === 'objectif') ouvrir({ type: 'objectifs' });
     else if (c.quoi === 'projet') ouvrir({ type: 'projet' });
     else if (c.quoi === 'consommation') aller('outils', 'import');
@@ -139,7 +139,7 @@ const TYPES: Record<LigneEcheance['type'], string> = { projet: 'Projet', certifi
 export function RangEcheance({ e }: { e: LigneEcheance }) {
   const { auj } = useMagasin(), { ouvrir } = useFenetre();
   return (
-    <button type="button" className="rang" onClick={() => { if (e.projetId) aller('projet', e.projetId); else ouvrir({ type: 'echeance', id: e.id }); }}>
+    <button type="button" className="rang" onClick={() => { if (e.projetId) aller('projet', e.projetId); else ouvrir({ type: e.campagneId ? 'campagne' : 'echeance', id: e.id }); }}>
       <span><strong>{e.titre}</strong><br /><span className="gris">{TYPES[e.type]}, {fJour(e.date)}{e.aConfirmer && ', à confirmer'}</span></span>
       <span className={e.date < auj ? 'retard' : 'nombre'} style={{ textAlign: 'right', whiteSpace: 'normal' }}>{fDelai(e.date, auj)}</span>
     </button>

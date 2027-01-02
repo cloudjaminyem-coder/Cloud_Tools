@@ -4,7 +4,7 @@ import { z } from 'zod';
 z.config({ jitless: true });
 
 /** Version du format des données. À augmenter avec une migration dans migrations.ts. */
-export const VERSION = 1;
+export const VERSION = 2;
 
 const jour = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const mois = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
@@ -23,6 +23,7 @@ export const sRevendeur = z.object({
   objectifs: z.object({
     revenu: z.number().optional(), echeance: jour.optional(),
     signatures: z.number().optional(), leads: z.number().optional(), livraisons: z.number().optional(),
+    /** Hors campagnes : les leads d'une campagne se notent sur la campagne. */
     leadsObtenus: z.number().optional(),
   }),
   equipe: z.array(z.object({ id, nom: texte, service: sService })),
@@ -41,17 +42,22 @@ export const sProjet = z.object({
 });
 export const sAchatVente = z.object({ id, revendeurId: id, mois, grossiste: texte, achat: sChiffre.optional(), vente: sChiffre.optional() });
 export const sEcheance = z.object({
-  id, revendeurId: id, type: z.enum(['certification', 'incentive', 'campagne', 'projet']), titre: texte, date: jour,
+  id, revendeurId: id, type: z.enum(['certification', 'incentive', 'projet']), titre: texte, date: jour,
   aConfirmer: z.boolean(), fait: z.boolean(), note: texte,
 });
 export const sAction = z.object({
   id, revendeurId: id, projetId: id.optional(), service: sService, titre: texte, responsableId: id.optional(),
   date: jour, statut: z.enum(['ouverte', 'faite']), resultat: texte, faiteLe: jour.optional(),
 });
+export const sCampagne = z.object({
+  id, revendeurId: id, titre: texte, offre: texte, format: texte, date: jour, faite: z.boolean(), note: texte,
+  cible: z.number().optional(), leads: z.number().optional(), rendezVous: z.number().optional(),
+});
 
 export const sDonnees = z.object({
   revendeurs: z.array(sRevendeur), clients: z.array(sClient), consommations: z.array(sConsommation), projets: z.array(sProjet),
   achatsVentes: z.array(sAchatVente), echeances: z.array(sEcheance), actions: z.array(sAction),
+  campagnes: z.array(sCampagne),
 });
 
 export type Origine = z.infer<typeof sOrigine>;
@@ -67,12 +73,13 @@ export type Projet = z.infer<typeof sProjet>;
 export type AchatVente = z.infer<typeof sAchatVente>;
 export type Echeance = z.infer<typeof sEcheance>;
 export type Action = z.infer<typeof sAction>;
+export type Campagne = z.infer<typeof sCampagne>;
 export type Donnees = z.infer<typeof sDonnees>;
 export type Collection = keyof Donnees;
 
-export const COLLECTIONS: Collection[] = ['revendeurs', 'clients', 'consommations', 'projets', 'achatsVentes', 'echeances', 'actions'];
+export const COLLECTIONS: Collection[] = ['revendeurs', 'clients', 'consommations', 'projets', 'achatsVentes', 'echeances', 'actions', 'campagnes'];
 
-export const donneesVides = (): Donnees => ({ revendeurs: [], clients: [], consommations: [], projets: [], achatsVentes: [], echeances: [], actions: [] });
+export const donneesVides = (): Donnees => ({ revendeurs: [], clients: [], consommations: [], projets: [], achatsVentes: [], echeances: [], actions: [], campagnes: [] });
 
 export const ROLES = ['dirigeant', 'commercial', 'technique', 'marketing', 'distributeur'] as const;
 export const sReglages = z.object({
@@ -96,6 +103,6 @@ export function dossierDe(d: Donnees, revendeurId: string | undefined): Dossier 
   const garder = <T extends { revendeurId: string }>(l: T[]): T[] => l.filter((x) => x.revendeurId === revendeur.id);
   return {
     revendeur, clients: garder(d.clients), consommations: garder(d.consommations), projets: garder(d.projets),
-    achatsVentes: garder(d.achatsVentes), echeances: garder(d.echeances), actions: garder(d.actions),
+    achatsVentes: garder(d.achatsVentes), echeances: garder(d.echeances), actions: garder(d.actions), campagnes: garder(d.campagnes),
   };
 }

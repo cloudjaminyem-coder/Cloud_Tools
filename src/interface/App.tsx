@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { joursEntre } from '../calculs/dates';
 import { rechercher, type Resultat } from '../calculs/recherche';
+import { OFFRES } from '../contenus/offres';
 import { ROLES_DEF } from '../contenus/roles';
 import { poser } from '../donnees/depot';
 import { creerExemple } from '../donnees/exemple';
@@ -10,7 +11,7 @@ import { useDossier, useMagasin } from '../etat/Magasin';
 import { Champ, Dialogue, Formulaire, Icone, type NomIcone } from './base';
 import { ContexteFenetre, useFenetre, type Fenetre } from './fenetre';
 import { telecharger } from './fichiers';
-import { FormAchat, FormAction, FormAvancer, FormClient, FormConsommation, FormEcheance, FormObjectifs, FormPerdre, FormProjet, FormRevendeur, nouveauRevendeur } from './formulaires';
+import { FormAchat, FormAction, FormAvancer, FormCampagne, FormClient, FormConsommation, FormEcheance, FormObjectifs, FormPerdre, FormProjet, FormRevendeur, nouveauRevendeur } from './formulaires';
 import { aller, lien, useAdresse } from './navigation';
 import { Accueil } from './ecrans/Accueil';
 import { EcranDiagnostic } from './ecrans/Diagnostic';
@@ -18,9 +19,10 @@ import { EspaceEquipes } from './ecrans/Equipes';
 import { EspaceOutils, Restaurer, useSauvegarder } from './ecrans/Outils';
 import { EspaceProjets, FicheClient, FicheProjet, Introuvable } from './ecrans/Projets';
 import { Apprendre, EcranReglages } from './ecrans/Reglages';
+import { EcranPitch, FicheOffre } from './ecrans/Vendre';
 
 const ESPACES: [string, string, NomIcone, string[]][] = [
-  ['accueil', 'Accueil', 'accueil', ['accueil']], ['projets', 'Projets', 'projets', ['projets', 'projet', 'client']], ['equipes', 'Équipes', 'equipes', ['equipes', 'diagnostic']],
+  ['accueil', 'Accueil', 'accueil', ['accueil']], ['projets', 'Projets', 'projets', ['projets', 'projet', 'client']], ['equipes', 'Équipes', 'equipes', ['equipes', 'diagnostic', 'pitch', 'offre']],
   ['outils', 'Outils', 'outils', ['outils']], ['apprendre', 'Apprendre', 'apprendre', ['apprendre']],
 ];
 
@@ -88,7 +90,7 @@ function Coque() {
         {rappel && <div className="bandeau"><span>Des changements attendent une sauvegarde depuis plus d'une semaine.</span><button type="button" onClick={sauver}>Sauvegarder</button></div>}
         <main ref={principal} tabIndex={-1} key={d.revendeur.id}>
           {page === 'accueil' ? <Accueil /> : page === 'projets' ? <EspaceProjets page={sous} /> : page === 'projet' ? <FicheProjet id={sous ?? ''} /> : page === 'client' ? <FicheClient id={sous ?? ''} /> : page === 'equipes' ? <EspaceEquipes page={sous} />
-            : page === 'diagnostic' ? <EcranDiagnostic etape={sous} /> : page === 'outils' ? <EspaceOutils page={sous} /> : page === 'apprendre' ? <Apprendre /> : page === 'reglages' ? <EcranReglages /> : <Introuvable />}
+            : page === 'pitch' ? <EcranPitch choix={adresse.slice(1)} /> : page === 'offre' ? <FicheOffre id={sous ?? ''} /> : page === 'diagnostic' ? <EcranDiagnostic etape={sous} /> : page === 'outils' ? <EspaceOutils page={sous} /> : page === 'apprendre' ? <Apprendre /> : page === 'reglages' ? <EcranReglages /> : <Introuvable />}
         </main>
       </div>
       {fenetre && <Fenetres key={JSON.stringify(fenetre)} f={fenetre} />}
@@ -102,10 +104,11 @@ function Fenetres({ f }: { f: Fenetre }) {
     case 'recherche': return <Recherche />;
     case 'objectifs': return <FormObjectifs />;
     case 'revendeur': return <FormRevendeur />;
-    case 'projet': return <FormProjet id={f.id} />;
+    case 'projet': return <FormProjet id={f.id} offre={f.offre} />;
     case 'client': return <FormClient id={f.id} />;
     case 'echeance': return <FormEcheance id={f.id} />;
     case 'action': return <FormAction id={f.id} projetId={f.projetId} service={f.service} />;
+    case 'campagne': return <FormCampagne id={f.id} />;
     case 'achat': return <FormAchat />;
     case 'avancer': return <FormAvancer id={f.id} />;
     case 'perdre': return <FormPerdre id={f.id} />;
@@ -115,13 +118,14 @@ function Fenetres({ f }: { f: Fenetre }) {
 
 function Ajouter() {
   const { ouvrir, fermer } = useFenetre(), { reglages } = useMagasin();
-  const choix: [string, string, Fenetre][] = [['Un projet', 'Client, offre et prochaine action', { type: 'projet' }], ['Une action', 'Qui fait quoi, et quand', { type: 'action' }], ['Un client', 'Nom, secteur, contrat', { type: 'client' }], ['Une échéance', 'Examen, incentive ou campagne', { type: 'echeance' }], ...(reglages.modeRdv ? [] : [['Un achat et une vente', 'Pour suivre la marge par grossiste', { type: 'achat' }] as [string, string, Fenetre]])];
+  const choix: [string, string, Fenetre][] = [['Un projet', 'Client, offre et prochaine action', { type: 'projet' }], ['Une action', 'Qui fait quoi, et quand', { type: 'action' }], ['Un client', 'Nom, secteur, contrat', { type: 'client' }], ['Une échéance', 'Examen ou incentive', { type: 'echeance' }], ['Une campagne', 'Date, offre et leads visés', { type: 'campagne' }], ...(reglages.modeRdv ? [] : [['Un achat et une vente', 'Pour suivre la marge par grossiste', { type: 'achat' }] as [string, string, Fenetre]])];
   return <Dialogue titre="Ajouter"><div className="choix">{choix.map(([t, a, f]) => <button key={t} type="button" onClick={() => { ouvrir(f); }}><span><strong>{t}</strong><br /><span className="gris" style={{ fontWeight: 400 }}>{a}</span></span></button>)}<a href={lien('outils', 'import')} onClick={fermer}><span><strong>Un fichier Excel ou CSV</strong><br /><span className="gris">Consommation{reglages.modeRdv ? '' : ', achats et ventes'}</span></span></a></div></Dialogue>;
 }
 
-const PAGES: [string, string, string][] = [['diagnostic/entreprise', 'Diagnostic', 'Direction'], ['equipes/direction', 'Trajectoire, décisions et notes', 'Direction'], ['projets/clients', 'Clients', 'Liste'], ['projets/actions', 'Actions', 'Liste'], ['projets/echeances', 'Échéances et agenda', 'Liste'], ['outils/import', 'Importer un fichier Excel ou CSV', 'Outils'], ['outils/sauvegarde', 'Sauvegarder et restaurer', 'Outils'], ['reglages', 'Réglages, rôle et équipe', 'Réglages']];
+const PAGES: [string, string, string][] = [['diagnostic/entreprise', 'Diagnostic', 'Direction'], ['equipes/direction', 'Trajectoire, décisions et notes', 'Direction'], ['projets/clients', 'Clients', 'Liste'], ['projets/actions', 'Actions', 'Liste'], ['projets/echeances', 'Échéances et agenda', 'Liste'], ['outils/import', 'Importer un fichier Excel ou CSV', 'Outils'], ['outils/sauvegarde', 'Sauvegarder et restaurer', 'Outils'], ['reglages', 'Réglages, rôle et équipe', 'Réglages'],
+  ['pitch', 'Préparer un pitch', 'Commerce'], ['equipes/marketing', 'Campagnes, leads et e-mails', 'Marketing'], ...OFFRES.map((o): [string, string, string] => [`offre/${o.id}`, o.nom, "Fiche d'offre"])];
 function Recherche() {
   const d = useDossier(), { ouvrir, fermer } = useFenetre(), [q, setQ] = useState(''), r = rechercher(d, q, PAGES.map(([id, titre, detail]): Resultat => ({ type: 'page', id, titre, detail })));
-  const choisir = (x: Resultat) => { if (x.type === 'action') ouvrir({ type: 'action', id: x.id }); else if (x.type === 'echeance') ouvrir({ type: 'echeance', id: x.id }); else { fermer(); if (x.type === 'page') aller(...x.id.split('/')); else aller(x.type, x.id); } };
+  const choisir = (x: Resultat) => { if (x.type === 'action') ouvrir({ type: 'action', id: x.id }); else if (x.type === 'echeance' || x.type === 'campagne') ouvrir({ type: x.type, id: x.id }); else { fermer(); if (x.type === 'page') aller(...x.id.split('/')); else aller(x.type, x.id); } };
   return <Dialogue titre="Rechercher"><div className="champ"><label htmlFor="recherche">Client, projet, action ou écran</label><input id="recherche" type="search" value={q} autoComplete="off" onChange={(e) => { setQ(e.target.value); }} /></div><p role="status" className="gris">{q.trim() ? (r.length ? `${r.length} résultat${r.length > 1 ? 's' : ''}` : 'Aucun résultat. Essayez un autre mot.') : ''}</p><div className="choix">{r.map((x) => <button key={x.type + x.id} type="button" onClick={() => { choisir(x); }}><span><strong>{x.titre}</strong><br /><span className="gris" style={{ fontWeight: 400 }}>{x.detail}</span></span></button>)}</div></Dialogue>;
 }

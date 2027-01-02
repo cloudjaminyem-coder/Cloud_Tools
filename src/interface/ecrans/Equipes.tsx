@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { plusJours } from '../../calculs/dates';
-import { actionsProposees, contratsDe, decisions, hypotheses, notes, offresPrioritaires, profil, reponses, trajectoire, CLES_TRAJECTOIRE, SCENARIOS, type Scenario } from '../../calculs/diagnostic';
+import { actionsProposees, contratsDe, decisions, hypotheses, notes, profil, reponses, trajectoire, CLES_TRAJECTOIRE, SCENARIOS, type Scenario } from '../../calculs/diagnostic';
 import { fEuros, fNombre, pluriel } from '../../calculs/format';
 import { objectifs } from '../../calculs/objectifs';
 import { ecart, revenu } from '../../calculs/revenu';
 import { etapeDe, nomChamp } from '../../contenus/diagnostic';
 import { REGLES } from '../../contenus/regles';
 import { HORIZONS, STYLES } from '../../contenus/profils';
-import { SERVICES } from '../../contenus/roles';
+import { ROLES_DEF, SERVICES } from '../../contenus/roles';
 import { poser } from '../../donnees/depot';
 import type { Service } from '../../donnees/modele';
 import { useDossier, useMagasin } from '../../etat/Magasin';
@@ -15,15 +15,14 @@ import { Onglets } from '../base';
 import { useFenetre } from '../fenetre';
 import { lien } from '../navigation';
 import { Marge } from './Accueil';
+import { Campagnes, Courriels, OutilsEditeurs } from './Marketing';
 import { ListeActions } from './Projets';
+import { Declics, OffresCommerce, TeteCommerce } from './Vendre';
 
-const ARRIVE: Record<Service, string> = {
-  direction: '', commerce: "Le générateur de pitch, les fiches d'offre et le nombre de rendez-vous à tenir arrivent au lot 2.",
-  marketing: 'Le calendrier de campagnes, les leads par campagne et les e-mails arrivent au lot 2.', technique: 'La charge détaillée et le score partenaire Microsoft arrivent au lot 3.',
-};
-
-export function EspaceEquipes({ page = 'direction' }: { page?: string }) {
-  const service = SERVICES.find(([s]) => s === page)?.[0] ?? 'direction';
+/** Sans page demandée, l'espace s'ouvre sur le service du rôle choisi. */
+export function EspaceEquipes({ page }: { page?: string }) {
+  const { reglages } = useMagasin();
+  const service = SERVICES.find(([s]) => s === page)?.[0] ?? ROLES_DEF[reglages.role ?? 'dirigeant'].service;
   return <div className="pile large"><Onglets nom="Espace Équipes" courant={`equipes/${service}`} pages={SERVICES.map(([s, n]) => [`equipes/${s}`, n] as const)} />{service === 'direction' ? <Direction /> : <ServiceSimple service={service} />}</div>;
 }
 
@@ -91,15 +90,16 @@ function PlanPropose({ service }: { service?: Service }) {
 
 function ServiceSimple({ service }: { service: Service }) {
   const d = useDossier(), { auj } = useMagasin(), { ouvrir } = useFenetre(), o = objectifs(d, auj).lignes.find((l) => l.service === service), r = reponses(d).valeurs, n = notes(r)[service];
-  const top = r.metier ? offresPrioritaires(r).slice(0, 3) : [], certifs = d.echeances.filter((e) => e.type === 'certification' && !e.fait).sort((a, b) => a.date.localeCompare(b.date));
-  const nom = o?.nom ?? '', titre = o?.realise === undefined ? `${nom} : à compléter` : o.cible === undefined ? `${nom} : objectif à fixer` : (o.ecart ?? 0) >= 0 ? `${nom} : objectif atteint` : `Il manque ${fNombre(-(o.ecart ?? 0))} ${nom.toLowerCase()}`;
+  const certifs = d.echeances.filter((e) => e.type === 'certification' && !e.fait).sort((a, b) => a.date.localeCompare(b.date));
+  const nom = o?.nom ?? '', titre = o?.realise === undefined ? `${nom} : à compléter` : o.cible === undefined ? `${nom} : objectif à fixer` : (o.ecart ?? 0) >= 0 ? `${nom} : objectif atteint` : `Il manque ${fNombre(-(o.ecart ?? 0))} ${nom.toLowerCase().replace(' obtenus', '')}`;
   return (
-    <><div className="pile"><h1>{titre}</h1><p className="ligne"><span className="grand">{o?.realise === undefined ? '–' : fNombre(o.realise)}</span><span>{o?.cible === undefined ? 'Objectif à fixer' : `sur ${fNombre(o.cible)} visés cette année`}</span></p><div><button type="button" onClick={() => { ouvrir({ type: 'objectifs' }); }}>Mettre à jour l'objectif</button></div></div>
-      <div className="deux"><section className="pile"><div className="ligne entre"><h2>Actions du service</h2><button type="button" onClick={() => { ouvrir({ type: 'action', service }); }}>Ajouter une action</button></div><ListeActions actions={d.actions.filter((a) => a.service === service)} avecProjet /></section>
+    <>{service === 'commerce' ? <TeteCommerce /> : <div className="pile"><h1>{titre}</h1><p className="ligne"><span className="grand">{o?.realise === undefined ? '–' : fNombre(o.realise)}</span><span>{o?.cible === undefined ? 'Objectif à fixer' : `sur ${fNombre(o.cible)} visés cette année`}</span></p><div><button type="button" onClick={() => { ouvrir({ type: 'objectifs' }); }}>Mettre à jour l'objectif</button></div></div>}
+      {service === 'marketing' && <div className="deux"><Campagnes /><OutilsEditeurs /></div>}{service === 'marketing' && <Courriels />}
+      <div className="deux"><section className="pile"><div className="ligne entre"><h2>Actions du service</h2><button type="button" onClick={() => { ouvrir({ type: 'action', service }); }}>Ajouter une action</button></div><ListeActions actions={d.actions.filter((a) => a.service === service)} avecProjet />{service === 'commerce' && <div style={{ marginTop: 24 }}><Declics /></div>}</section>
         <div className="pile large">
-          {service === 'commerce' && <section className="pile"><h2>{top[0] ? `À vendre en premier : ${top[0].nom.toLowerCase()}` : 'Offres prioritaires'}</h2>{top.length ? <ol className="liste">{top.map((x) => <li key={x.id}><p className="ligne entre"><strong>{x.nom}</strong><span className="nombre">{x.score} sur 100</span></p><p className="gris">{x.raisons.length ? x.raisons.join(', ') : x.promesse}</p></li>)}</ol> : <Manque quoi="Offres prioritaires" cles={['metier']} />}</section>}
+          {service === 'commerce' && <OffresCommerce />}
           {service === 'technique' && <section className="pile"><h2>{certifs.length ? pluriel(certifs.length, 'examen prévu', 'examens prévus') : 'Aucun examen prévu'}</h2><ul>{certifs.map((c) => <li key={c.id}>{c.titre}</li>)}</ul><p className="aide">{REGLES.examens.texte} <a href={REGLES.examens.lien} target="_blank" rel="noreferrer">{REGLES.examens.source}</a>.</p><div><button type="button" onClick={() => { ouvrir({ type: 'echeance' }); }}>Ajouter une date d'examen</button></div></section>}
           <section><NoteServiceLigne nom={SERVICES.find(([s]) => s === service)?.[1] ?? ''} n={n} /></section></div></div>
-      <PlanPropose service={service} /><p className="gris">{ARRIVE[service]}</p></>
+      <PlanPropose service={service} />{service === 'technique' && <p className="gris">La charge détaillée et le score partenaire Microsoft arrivent au lot 3.</p>}</>
   );
 }

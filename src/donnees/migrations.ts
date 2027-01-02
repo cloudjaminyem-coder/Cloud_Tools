@@ -4,8 +4,17 @@ export interface Instantane { version: number; donnees: unknown }
 /** Une migration reçoit les données de la version N et rend celles de la version N + 1. */
 export type Migration = (donnees: Record<string, unknown>) => Record<string, unknown>;
 
-/** Clé : version de départ. Exemple pour plus tard : { 1: (d) => ({ ...d, nouveau: [] }) } */
-export const MIGRATIONS: Record<number, Migration> = {};
+/** Version 2 : les campagnes quittent les échéances, pour porter leurs leads. */
+function versCampagnes(d: Record<string, unknown>): Record<string, unknown> {
+  const echeances = (Array.isArray(d.echeances) ? d.echeances : []) as Record<string, unknown>[], estCampagne = (e: Record<string, unknown>) => e.type === 'campagne';
+  return {
+    ...d, echeances: echeances.filter((e) => !estCampagne(e)),
+    campagnes: echeances.filter(estCampagne).map((e) => ({ id: e.id, revendeurId: e.revendeurId, titre: e.titre, offre: '', format: '', date: e.date, faite: e.fait, note: [e.aConfirmer && 'Date à confirmer.', e.note].filter(Boolean).join(' ') })),
+  };
+}
+
+/** Clé : version de départ. */
+export const MIGRATIONS: Record<number, Migration> = { 1: versCampagnes };
 
 export class DonneesIllisibles extends Error {}
 

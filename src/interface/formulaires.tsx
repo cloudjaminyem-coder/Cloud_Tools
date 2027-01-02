@@ -8,6 +8,7 @@ import { avancer, pointsManquants, prochaineAction } from '../calculs/projets';
 import { revenu } from '../calculs/revenu';
 import { GROSSISTES } from '../contenus/grossistes';
 import { SECTEURS } from '../contenus/listes';
+import { FORMATS } from '../contenus/marketing';
 import { OFFRES, nomOffre } from '../contenus/offres';
 import { defPhase } from '../contenus/phases';
 import { REGLES } from '../contenus/regles';
@@ -42,10 +43,10 @@ const lireJour = (l: Lecteur, nom: string, message?: string) => {
 };
 const bon = (l: Lecteur) => Object.keys(l.erreurs).length === 0;
 
-export function FormProjet({ id }: { id?: string }) {
+export function FormProjet({ id, offre: depart }: { id?: string; offre?: string }) {
   const d = useDossier(), { modifier, auj } = useMagasin(), { fermer } = useFenetre();
   const p = d.projets.find((x) => x.id === id), prochaine = p && prochaineAction(p.id, d.actions);
-  const [offre, setOffre] = useState(p?.offre ?? OFFRES[0]?.id ?? '');
+  const [offre, setOffre] = useState(p?.offre ?? depart ?? OFFRES[0]?.id ?? '');
   const [montants, setMontants] = useState(() => { const t = (c?: Chiffre) => (c ? String(c.valeur).replace('.', ',') : ''); return { conso: t(p?.consommation), contrat: t(p?.contrat), forfait: t(p?.forfait) }; });
   const o = OFFRES.find((x) => x.id === offre);
   const valider = async (l: Lecteur) => {
@@ -182,7 +183,7 @@ export function FormAction({ id, projetId, service }: { id?: string; projetId?: 
   );
 }
 
-const TYPES = [['certification', 'Certification'], ['incentive', 'Incentive Microsoft'], ['campagne', 'Campagne'], ['projet', 'Autre']] as const;
+const TYPES = [['certification', 'Certification'], ['incentive', 'Incentive Microsoft'], ['projet', 'Autre']] as const;
 export function FormEcheance({ id }: { id?: string }) {
   const d = useDossier(), { modifier } = useMagasin(), { fermer } = useFenetre(), e = d.echeances.find((x) => x.id === id);
   const [type, setType] = useState<string>(e?.type ?? 'certification'), [transaction, setTransaction] = useState('');
@@ -213,6 +214,34 @@ export function FormEcheance({ id }: { id?: string }) {
           <label className="case"><input type="checkbox" name="confirmer" value="oui" defaultChecked={e?.aConfirmer} />Date à confirmer</label>
           <Champ nom="note" libelle="Note" type="zone" defaut={e?.note} />
         </>}
+      </Formulaire>
+    </Dialogue>
+  );
+}
+
+export function FormCampagne({ id }: { id?: string }) {
+  const d = useDossier(), { modifier, auj } = useMagasin(), { fermer } = useFenetre(), c = d.campagnes.find((x) => x.id === id);
+  const valider = async (l: Lecteur) => {
+    const titre = l.requis('titre', 'Nommez la campagne.'), date = lireJour(l, 'date', 'Choisissez une date.'), cible = l.nombre('cible'), leads = l.nombre('leads'), rendezVous = l.nombre('rendezVous');
+    if (!bon(l) || !date) return false;
+    const ok = await modifier([poser('campagnes', { id: c?.id ?? nouvelId(), revendeurId: d.revendeur.id, titre, offre: l.texte('offre'), format: l.texte('format'), date, faite: l.texte('faite') === 'oui', note: l.texte('note'), cible, leads, rendezVous })]);
+    if (ok) fermer();
+    return ok;
+  };
+  return (
+    <Dialogue titre={c ? 'Campagne' : 'Nouvelle campagne'}>
+      <Formulaire bouton="Enregistrer" valider={valider} pied={c && <Supprimer quoi="cette campagne" agir={() => { void modifier([retirer('campagnes', c.id)]).then((ok) => { if (ok) fermer(); }); }} />}>
+        {c && <label className="case"><input type="checkbox" name="faite" value="oui" defaultChecked={c.faite} /><strong>La campagne a eu lieu</strong></label>}
+        <Champ nom="titre" libelle="Nom" defaut={c?.titre} />
+        <div className="duo">
+          <Champ nom="offre" libelle="Offre" defaut={c?.offre} options={[['', 'Non précisée'], ...OFFRES.map((o) => [o.id, o.nom] as const)]} />
+          <Champ nom="format" libelle="Format" defaut={c?.format} options={[['', 'Non précisé'], ...FORMATS]} />
+          <Champ nom="date" libelle="Date" type="date" defaut={c?.date ?? plusJours(auj, 30)} />
+          <Champ nom="cible" libelle="Leads visés" type="nombre" defaut={c?.cible} />
+        </div>
+        <details open={!!c}><summary>Résultats et note</summary><div className="pile">
+          <div className="duo"><Champ nom="leads" libelle="Leads obtenus" type="nombre" defaut={c?.leads} aide="Ajoutés à votre total de l'année." /><Champ nom="rendezVous" libelle="Rendez-vous obtenus" type="nombre" defaut={c?.rendezVous} /></div>
+          <Champ nom="note" libelle="Note" type="zone" defaut={c?.note} /></div></details>
       </Formulaire>
     </Dialogue>
   );
@@ -269,7 +298,7 @@ export function FormObjectifs() {
             <Champ nom="signatures" libelle="Projets à signer sur l'année" type="nombre" defaut={o.signatures} aide={propose(e?.signatures)} />
             <Champ nom="livraisons" libelle="Projets à livrer sur l'année" type="nombre" defaut={o.livraisons} aide={propose(e?.signatures)} />
             <Champ nom="leads" libelle="Leads à obtenir sur l'année" type="nombre" defaut={o.leads} aide={propose(e?.leads)} />
-            <Champ nom="leadsObtenus" libelle="Leads déjà obtenus cette année" type="nombre" defaut={o.leadsObtenus} />
+            <Champ nom="leadsObtenus" libelle="Leads obtenus hors campagne" type="nombre" defaut={o.leadsObtenus} aide="Les leads d'une campagne se notent sur la campagne, et s'ajoutent à ce nombre." />
           </div>
         </details>
       </Formulaire>
