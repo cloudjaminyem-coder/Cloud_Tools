@@ -6,12 +6,18 @@ import { COLLECTIONS, VERSION, reglagesInitiaux, sReglages, type Donnees } from 
 const MAGASINS = [...COLLECTIONS, 'meta'];
 
 export async function creerDepotIndexedDB(nom = 'plan-azure'): Promise<Depot> {
-  const base: IDBPDatabase = await openDB(nom, 1, {
+  let bloque: (e: Error) => void = () => undefined;
+  const attente = new Promise<never>((_, refuser) => { bloque = refuser; });
+  // Le numéro suit VERSION : une nouvelle collection demande un nouveau magasin.
+  const ouverture = openDB(nom, VERSION, {
     upgrade(b) {
-      for (const c of COLLECTIONS) b.createObjectStore(c, { keyPath: 'id' });
-      b.createObjectStore('meta');
+      for (const c of COLLECTIONS) if (!b.objectStoreNames.contains(c)) b.createObjectStore(c, { keyPath: 'id' });
+      if (!b.objectStoreNames.contains('meta')) b.createObjectStore('meta');
     },
+    blocked() { bloque(new Error("L'application est ouverte dans un autre onglet, avec l'ancienne version. Fermez cet autre onglet, puis rechargez cette page.")); },
+    blocking(_actuelle, _demandee, e) { (e.target as IDBDatabase).close(); },
   });
+  const base: IDBPDatabase = await Promise.race([ouverture, attente]);
   const canal = typeof BroadcastChannel === 'undefined' ? undefined : new BroadcastChannel(nom);
 
   const brut = async () => {

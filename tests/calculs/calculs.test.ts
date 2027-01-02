@@ -184,7 +184,7 @@ describe('marge, échéances, objectifs, recherche', () => {
   });
   it('calcule la période de gain d’un incentive', () => { expect(fenetreIncentive('2027-01-01')).toEqual({ debut: '2027-02-15', fin: '2027-02-25' }); });
   it('réunit les échéances de projets et les autres', () => {
-    const d = dossier((x) => { x.clients.push(client('a')); x.projets.push(projet('1', { echeance: '2027-02-01' })); x.echeances.push({ id: 'e', revendeurId: 'r', type: 'campagne', titre: 'C', date: '2027-01-20', aConfirmer: false, fait: false, note: '' }); });
+    const d = dossier((x) => { x.clients.push(client('a')); x.projets.push(projet('1', { echeance: '2027-02-01' })); x.campagnes.push({ id: 'e', revendeurId: 'r', titre: 'C', offre: '', format: '', date: '2027-01-20', faite: false, note: '' }); });
     expect(echeancesOuvertes(d).map((e) => e.type)).toEqual(['campagne', 'projet']);
   });
   it("compte les signatures de l'exercice seulement", () => {

@@ -118,6 +118,13 @@ summary { cursor: pointer; min-height: 44px; display: flex; align-items: center;
 .projet:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
 .deux { display: grid; gap: 40px 56px; }
 
+/* Pitch et e-mails */
+.accroche { font: 750 clamp(26px, 3.4vw, 40px)/1.15 var(--titre); border-left: 6px solid var(--vif); padding-left: 16px; max-width: 30em; }
+.demande { font: 750 26px/1.2 var(--titre); }
+.lettre { background: var(--doux); padding: 20px; display: grid; gap: 12px; max-width: 760px; }
+.reperes { display: flex; flex-wrap: wrap; gap: 20px 48px; }
+.etapes { counter-reset: etape; } .etapes li { counter-increment: etape; } .etapes li::before { content: counter(etape) '. '; font-weight: 700; }
+
 /* Graphique en barres */
 .barres { display: flex; align-items: flex-end; gap: 2px; height: 180px; border-bottom: 1.5px solid var(--encre); }
 .barres > span { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; }

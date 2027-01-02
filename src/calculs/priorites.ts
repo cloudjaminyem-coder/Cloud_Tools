@@ -6,7 +6,7 @@ import { fDelai, fEuros } from './format';
 import { prochaineAction } from './projets';
 import { revenuProjet } from './revenu';
 
-export type Cible = { type: 'action'; id: string } | { type: 'projet'; id: string } | { type: 'echeance'; id: string } | { type: 'demarrer'; quoi: 'objectif' | 'consommation' | 'projet' | 'diagnostic' };
+export type Cible = { type: 'action'; id: string } | { type: 'projet'; id: string } | { type: 'echeance'; id: string } | { type: 'campagne'; id: string } | { type: 'demarrer'; quoi: 'objectif' | 'consommation' | 'projet' | 'diagnostic' };
 export interface Priorite { cible: Cible; titre: string; detail: string; raison: string; retard: boolean; service?: Service; bouton: string }
 
 /** Ordre imposé par le cahier des charges : retards, puis sept jours, puis revenu récurrent rapporté. */
@@ -29,7 +29,7 @@ export function priorites(d: Dossier, auj: string, nombre = 3): Priorite[] {
     }).filter(({ p }) => p?.statut !== 'perdu').map(({ r }) => r),
     ...echeancesOuvertes(d).map((e) => {
       const p = e.projetId ? projets.get(e.projetId) : undefined;
-      return classer({ cible: p ? { type: 'projet', id: p.id } : { type: 'echeance', id: e.id }, titre: e.titre, detail: p ? 'Échéance du projet' : `Échéance ${e.type}`, bouton: 'Ouvrir' }, e.date, p ? (revenuProjet(p) ?? 0) : 0, quand(e.date));
+      return classer({ cible: p ? { type: 'projet', id: p.id } : { type: e.campagneId ? 'campagne' : 'echeance', id: e.id }, titre: e.titre, detail: p ? 'Échéance du projet' : e.campagneId ? 'Campagne à lancer, ou résultats à noter' : `Échéance ${e.type}`, bouton: 'Ouvrir' }, e.date, p ? (revenuProjet(p) ?? 0) : 0, quand(e.date));
     }),
     ...d.projets.filter((p) => p.statut === 'ouvert' && !prochaineAction(p.id, d.actions)).map((p) =>
       classer({ cible: { type: 'projet', id: p.id }, titre: `Fixer la prochaine action de ${clients.get(p.clientId) ?? 'ce projet'}`, detail: nomOffre(p.offre), bouton: 'Planifier' }, undefined, revenuProjet(p) ?? 0, 'Projet sans prochaine action')),

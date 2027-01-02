@@ -110,7 +110,7 @@ test('importer un fichier Excel d’achats et ventes, puis masquer en rendez-vou
 test('mode rendez-vous : ni marge, ni grossiste, ni autre revendeur, sur aucun écran', async ({ page }) => {
   await demarrer(page, 'rempli');
   await page.getByRole('button', { name: 'Mode rendez-vous' }).click();
-  for (const e of ['accueil', 'projets/clients', 'client/ex-c1', 'projet/ex-p1', 'equipes/direction', 'outils', 'outils/import', 'reglages']) {
+  for (const e of ['accueil', 'projets/clients', 'client/ex-c1', 'projet/ex-p1', 'equipes/direction', 'equipes/commerce', 'equipes/marketing', 'pitch', 'pitch/daf/bleu/data', 'offre/data', 'offre/migration', 'outils', 'outils/import', 'reglages']) {
     await aller(page, e);
     await page.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); });
     const t = await page.locator('body').innerText();
@@ -217,4 +217,86 @@ test("stockage lent : rien ne s'affiche comme créé avant d'être enregistré",
   await expect(page.locator('.prio').first()).toContainText('Appeler le décideur');
   await page.reload();
   await expect(page.locator('.prio').first()).toContainText('Appeler le décideur');
+});
+
+test('un pitch en trois choix, puis copié', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await demarrer(page, 'rempli', 'Commercial Projets');
+  await page.getByRole('navigation', { name: 'Espaces' }).getByRole('link', { name: 'Équipes' }).click();
+  await page.getByRole('link', { name: 'Préparer un pitch' }).click();
+  await page.getByRole('button', { name: /^DAF/ }).click();
+  await page.getByRole('button', { name: /^Bleu/ }).click();
+  await page.getByRole('button', { name: /^Migration de serveurs/ }).click();
+  await expect(page.locator('[data-test=accroche]')).toHaveText('« Vos serveurs arrivent en fin de support. Je vous propose de comparer deux scénarios sur cinq ans, poste par poste, avec les hypothèses écrites. Vous gardez le tableau. »');
+  for (const t of ['Trois arguments', 'La preuve à montrer', 'Trois questions', 'Deux objections', 'Mots à éviter', 'Pour conclure', "L'e-mail à envoyer ensuite"]) await expect(page.getByRole('heading', { name: t })).toBeVisible();
+  await page.getByRole('button', { name: 'Copier le pitch' }).click();
+  await expect(page.getByText('Copié', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('TROIS ARGUMENTS');
+  await page.getByRole('button', { name: /Changer le profil/ }).click();
+  await page.getByRole('button', { name: /^Rouge/ }).click();
+  await expect(page.locator('[data-test=accroche]')).toContainText("d'aller droit au chiffre");
+});
+
+test('reconnaître un profil sans rien enregistrer, depuis un projet', async ({ page }) => {
+  await demarrer(page, 'rempli');
+  await aller(page, 'projet/ex-p4');
+  await page.getByRole('link', { name: 'Préparer le pitch' }).click();
+  await page.getByRole('button', { name: /^DSI/ }).click();
+  await page.getByText('Je ne sais pas').click();
+  for (const r of ['En prenant des nouvelles', /Qui sera/, "Après avoir consulté l'équipe", 'En une ligne']) await page.getByLabel(r).check();
+  await page.getByRole('button', { name: 'Continuer avec vert' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Votre pitch pour un DSI');
+  await expect(page.locator('[data-test=accroche]')).toContainText("certaines applications ne marchent bien qu'au bureau");
+});
+
+test("fiche d'offre : clients à appeler, puis projet créé avec la bonne offre", async ({ page }) => {
+  await demarrer(page, 'rempli');
+  await aller(page, 'offre/pra');
+  await expect(page.getByRole('heading', { name: /clients à appeler/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Créer un projet' }).click();
+  await expect(page.getByRole('dialog').getByLabel('Projet', { exact: true })).toHaveValue('pra');
+});
+
+test('une campagne : créée, visible dans les échéances, puis ses leads comptés', async ({ page }) => {
+  await demarrer(page, 'vide', 'Marketing');
+  await aller(page, 'equipes/marketing');
+  await page.getByRole('button', { name: 'Nouvelle campagne' }).click();
+  await page.getByLabel('Nom', { exact: true }).fill('Matinale <b>sauvegarde</b>');
+  await page.getByLabel('Date', { exact: true }).fill(dans(0));
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await aller(page, 'projets/echeances');
+  await page.getByRole('button', { name: /^Matinale <b>/ }).click();
+  await page.getByLabel('La campagne a eu lieu').check();
+  await page.getByLabel('Leads obtenus').fill('9');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aucune échéance prévue');
+  await aller(page, 'equipes/marketing');
+  await expect(page.locator('.grand')).toHaveText('9');
+  await expect(page.getByRole('heading', { name: '« Matinale <b>sauvegarde</b> » a rapporté le plus de leads' })).toBeVisible();
+  await page.getByText(/Calendrier proposé/).click();
+  await page.getByRole('button', { name: 'Ajouter tout le calendrier' }).click();
+  await expect(page.getByText(/Calendrier proposé/)).toHaveCount(0);
+  await page.getByLabel('Destinataire').selectOption('DAF');
+  await expect(page.locator('.lettre')).toContainText('Revendeur Test');
+});
+
+test('mise à jour : les données de la version précédente sont reprises', async ({ page }) => {
+  await page.route('**/preparation', (r) => r.fulfill({ contentType: 'text/html', body: '<p>vide</p>' }));
+  await page.goto('/preparation');
+  await page.evaluate(() => new Promise<void>((fini, refus) => {
+    const o = indexedDB.open('plan-azure', 1);
+    o.onupgradeneeded = () => { for (const c of ['revendeurs', 'clients', 'consommations', 'projets', 'achatsVentes', 'echeances', 'actions']) o.result.createObjectStore(c, { keyPath: 'id' }); o.result.createObjectStore('meta'); };
+    o.onsuccess = () => {
+      const t = o.result.transaction(['revendeurs', 'echeances', 'meta'], 'readwrite');
+      t.objectStore('revendeurs').put({ id: 'r', nom: 'Ancien Revendeur', fictif: false, creeLe: '2027-01-01', diagnostic: {}, objectifs: { leadsObtenus: 5 }, equipe: [], voirMarges: false });
+      t.objectStore('echeances').put({ id: 'e', revendeurId: 'r', type: 'campagne', titre: 'Ancienne campagne', date: '2030-01-01', aConfirmer: false, fait: false, note: '' });
+      t.objectStore('meta').put(1, 'version'); t.objectStore('meta').put({ role: 'marketing', theme: 'auto', modeRdv: false }, 'reglages');
+      t.oncomplete = () => { o.result.close(); fini(); }; t.onerror = () => { refus(new Error('préparation')); };
+    };
+  }));
+  await aller(page, 'equipes/marketing');
+  await expect(page.getByText('Ancien Revendeur').first()).toBeAttached();
+  await expect(page.locator('.grand')).toHaveText('5');
+  await expect(page.getByRole('button', { name: /Ancienne campagne/ })).toBeVisible();
 });

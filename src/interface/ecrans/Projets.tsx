@@ -6,6 +6,7 @@ import { ecrireIcs } from '../../calculs/ics';
 import { enRetard, pointsManquants, prochaineAction, reculer } from '../../calculs/projets';
 import { revenu, revenuProjet } from '../../calculs/revenu';
 import { SECTEURS, libelle } from '../../contenus/listes';
+import { estIdOffre } from '../../contenus/fiches';
 import { nomOffre } from '../../contenus/offres';
 import { PHASES, defPhase } from '../../contenus/phases';
 import { SERVICES } from '../../contenus/roles';
@@ -64,7 +65,7 @@ function Montant({ libelle: l, c, suffixe, agir }: { libelle: string; c?: Chiffr
 }
 
 export function FicheProjet({ id }: { id: string }) {
-  const d = useDossier(), { auj, modifier } = useMagasin(), { ouvrir } = useFenetre(), p = d.projets.find((x) => x.id === id);
+  const d = useDossier(), { auj, modifier, reglages } = useMagasin(), { ouvrir } = useFenetre(), p = d.projets.find((x) => x.id === id);
   if (!p) return <Introuvable />;
   const c = d.clients.find((x) => x.id === p.clientId), ph = defPhase(p.phase), r = revenuProjet(p), ouvert = p.statut === 'ouvert', a = prochaineAction(p.id, d.actions), manque = pointsManquants(p).length;
   const actions = d.actions.filter((x) => x.projetId === p.id), modif = () => { ouvrir({ type: 'projet', id }); };
@@ -78,6 +79,7 @@ export function FicheProjet({ id }: { id: string }) {
         {r !== undefined && <p className="ligne"><span className="grand">{fEuros(r)}</span><span>de revenu Azure par mois</span></p>}
         {p.statut === 'perdu' && <p><strong>Projet perdu.</strong> Motif : {p.motifPerte}</p>}
         {ouvert && p.echeance && p.echeance < auj && <p className="retard">Échéance du projet : {fDelai(p.echeance, auj).toLowerCase()}</p>}
+        {ouvert && p.phase !== 'après-vente' && !reglages.modeRdv && estIdOffre(p.offre) && <p className="ligne"><a className="bouton" href={lien('pitch', '-', '-', p.offre)}>Préparer le pitch</a><a href={lien('offre', p.offre)}>Voir la fiche d'offre</a></p>}
       </div>
       <div className="deux">
         <div className="pile large">
@@ -131,7 +133,7 @@ function Echeances() {
     <><div className="ligne entre"><h1>{r ? `${pluriel(r, 'échéance')} en retard` : v[0] ? `Prochaine échéance ${fDelai(v[0].date, auj).toLowerCase()}` : 'Aucune échéance prévue'}</h1><button type="button" className="principal" onClick={() => { ouvrir({ type: 'echeance' }); }}>Nouvelle échéance</button></div>
       {l.length > 0 ? <><ul className="liste">{l.map((e) => <li key={`${e.type}${e.id}`} className="ligne" style={{ flexWrap: 'nowrap' }}><RangEcheance e={e} /><button type="button" className="icone" title="Ajouter à l'agenda" aria-label={`Ajouter à l'agenda : ${e.titre}`} onClick={() => { agenda([e]); }}><Icone nom="agenda" /></button></li>)}</ul>
         {v.length > 1 && <div><button type="button" onClick={() => { agenda(v); }}>Ajouter toutes les dates à venir à l'agenda</button></div>}<p className="aide">Le fichier s'ouvre dans l'agenda de votre téléphone ou dans Outlook. Un rappel est prévu la veille à 9 h.</p></>
-        : <div className="vide"><p>Ajoutez une date d'examen, de campagne ou d'incentive. L'échéance d'un projet se fixe dans le projet.</p></div>}</>
+        : <div className="vide"><p>Ajoutez une date d'examen, d'incentive ou de campagne. L'échéance d'un projet se fixe dans le projet.</p></div>}</>
   );
 }
 

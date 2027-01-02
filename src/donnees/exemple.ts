@@ -16,7 +16,7 @@ export function creerExemple(auj: string): Donnees {
       csp: 'ind', regle: '1', desig: '0', pack: '0', services: 3, editeurs: ['m365', 'sauvegarde', 'virtualisation', 'materiel'],
       style: 'gestion', risque: '3', temps: 2, horizon: 'croissance',
     },
-    objectifs: { revenu: 7000, echeance: dans(270), signatures: 12, leads: 120, leadsObtenus: 34, livraisons: 10 },
+    objectifs: { revenu: 7000, echeance: dans(270), signatures: 12, leads: 120, leadsObtenus: 12, livraisons: 10 },
     equipe: [
       { id: 'ex-e1', nom: 'Camille (fictif)', service: 'commerce' }, { id: 'ex-e2', nom: 'Sacha (fictif)', service: 'technique' },
       { id: 'ex-e3', nom: 'Noa (fictif)', service: 'marketing' },
@@ -52,6 +52,11 @@ export function creerExemple(auj: string): Donnees {
     { id: 'ex-h1', revendeurId: rid, type: 'certification', titre: 'Examen AZ-104 de Sacha', date: dans(28), aConfirmer: false, fait: false, note: '' },
     { id: 'ex-h2', revendeurId: rid, type: 'incentive', titre: 'Gain attendu sur la consommation', date: dans(40), aConfirmer: true, fait: false, note: 'Date calculée, à confirmer dans Partner Center.' },
   );
+  const campagne = (id: string, titre: string, offre: string, format: string, n: number, cible: number, resultat: { leads?: number; rendezVous?: number } = {}) =>
+    d.campagnes.push({ id, revendeurId: rid, titre, offre, format, date: dans(n), faite: n < 0, note: '', cible, ...resultat });
+  campagne('ex-m1', 'Testez votre sauvegarde', 'pra', 'email', -60, 15, { leads: 14, rendezVous: 5 });
+  campagne('ex-m2', 'Serveurs en fin de support', 'migration', 'webinaire', -25, 15, { leads: 8, rendezVous: 2 });
+  campagne('ex-m3', 'Atelier sauvegarde', 'pra', 'atelier', 21, 10);
   for (let m = 5; m >= 0; m--) for (const [g, a] of [['Ingram Micro', 1500], ['ALSO', 800], ['TD SYNNEX (ex-Tech Data)', 590]] as const) {
     const mois = plusMois(dernier, -m), achat = a + (5 - m) * 20;
     d.achatsVentes.push({ id: `${rid}|${mois}|${g}`, revendeurId: rid, mois, grossiste: g, achat: c(achat, 'importé'), vente: c(Math.round(achat * (g === 'ALSO' ? 1.14 : 1.11)), 'importé') });

@@ -2,7 +2,8 @@ import { createContext, useContext } from 'react';
 
 export type Fenetre =
   | { type: 'ajouter' | 'recherche' | 'objectifs' | 'revendeur' }
-  | { type: 'projet' | 'client' | 'echeance'; id?: string }
+  | { type: 'projet'; id?: string; offre?: string }
+  | { type: 'client' | 'echeance' | 'campagne'; id?: string }
   | { type: 'action'; id?: string; projetId?: string; service?: 'direction' | 'commerce' | 'marketing' | 'technique' }
   | { type: 'achat' }
   | { type: 'avancer' | 'perdre'; id: string }

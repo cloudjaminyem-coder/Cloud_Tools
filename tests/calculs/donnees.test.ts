@@ -35,6 +35,39 @@ describe('versions', () => {
   });
 });
 
+describe('version 1 vers version 2', () => {
+  const ancien = () => {
+    const d: Omit<typeof ex, 'campagnes'> & { campagnes?: unknown } = structuredClone(ex);
+    delete d.campagnes;
+    const campagne = { id: 'vieille', revendeurId: 'exemple', type: 'campagne', titre: 'Salon', date: '2027-02-01', aConfirmer: true, fait: false, note: 'Stand 4' };
+    return { ...d, echeances: [...d.echeances, campagne] };
+  };
+  const attendue = { id: 'vieille', revendeurId: 'exemple', titre: 'Salon', offre: '', format: '', date: '2027-02-01', faite: false, note: 'Date à confirmer. Stand 4' };
+  it('une campagne enregistrée en échéance devient une campagne, sans rien perdre d’autre', () => {
+    const r = lireSauvegarde(JSON.stringify({ format: 'plan-azure-revendeurs', version: 1, le: '2027-01-01', donnees: ancien() })).donnees;
+    expect(r.campagnes).toEqual([attendue]);
+    expect(r).toEqual({ ...ex, campagnes: [attendue] });
+  });
+  it('la base déjà présente sur un appareil est convertie à l’ouverture', async () => {
+    const d = ancien(), noms = Object.keys(d) as Exclude<keyof typeof d, 'campagnes'>[];
+    const v1 = await openDB('ancienne', 1, { upgrade(b) { for (const c of noms) b.createObjectStore(c, { keyPath: 'id' }); b.createObjectStore('meta'); } });
+    for (const c of noms) for (const x of d[c]) await v1.put(c, x);
+    await v1.put('meta', 1, 'version'); await v1.put('meta', { theme: 'sombre', modeRdv: false }, 'reglages'); v1.close();
+    for (let i = 0; i < 2; i++) {
+      const r = await (await creerDepotIndexedDB('ancienne')).charger();
+      expect(r.donnees.campagnes).toEqual([attendue]);
+      expect(trier(r.donnees.echeances)).toEqual(trier(ex.echeances));
+      expect(trier(r.donnees.projets)).toEqual(trier(ex.projets));
+      expect(r.reglages.theme).toBe('sombre');
+    }
+  });
+  it('un ancien onglet resté ouvert est signalé, au lieu de bloquer sans rien dire', async () => {
+    const v1 = await openDB('occupee', 1, { upgrade(b) { b.createObjectStore('meta'); } });
+    await expect(creerDepotIndexedDB('occupee')).rejects.toThrow('autre onglet');
+    v1.close();
+  });
+});
+
 describe('base du navigateur', () => {
   it('garde, modifie, retire et remplace', async () => {
     const d = await creerDepotIndexedDB('essai1');

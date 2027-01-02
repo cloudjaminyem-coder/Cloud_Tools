@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { aller, demarrer } from './outils';
 
-const ECRANS = ['accueil', 'projets', 'projets/clients', 'projets/actions', 'projets/echeances', 'equipes/direction', 'equipes/commerce', 'equipes/marketing', 'equipes/technique', 'diagnostic/entreprise', 'diagnostic/competences', 'diagnostic/partenariats', 'outils', 'outils/import', 'outils/sauvegarde', 'apprendre', 'reglages'];
+const ECRANS = ['accueil', 'projets', 'projets/clients', 'projets/actions', 'projets/echeances', 'equipes/direction', 'equipes/commerce', 'equipes/marketing', 'equipes/technique', 'diagnostic/entreprise', 'diagnostic/competences', 'diagnostic/partenariats', 'outils', 'outils/import', 'outils/sauvegarde', 'apprendre', 'reglages', 'pitch', 'pitch/daf', 'pitch/daf/bleu', 'pitch/daf/bleu/migration', 'pitch/chef/jaune/ia', 'offre/migration', 'offre/bdd'];
 const FICHES = ['projet/ex-p1', 'projet/ex-p3', 'client/ex-c5'];
 
 async function controler(page: Page, nom: string) {
@@ -19,7 +19,7 @@ async function controler(page: Page, nom: string) {
   await page.screenshot({ path: `captures/${test.info().project.name}/${nom.replaceAll('/', '-')}.png`, fullPage: true });
 }
 
-const groupes = (l: string[]) => [l.slice(0, 7), l.slice(7, 14), l.slice(14)].filter((g) => g.length);
+const groupes = (l: string[]) => [l.slice(0, 7), l.slice(7, 14), l.slice(14, 21), l.slice(21)].filter((g) => g.length);
 for (const etat of ['vide', 'rempli'] as const) {
   for (const groupe of groupes(etat === 'rempli' ? [...ECRANS, ...FICHES] : ECRANS)) {
     test(`${etat} : ${groupe.join(', ')}`, async ({ page }) => {
@@ -41,7 +41,7 @@ for (const etat of ['vide', 'rempli'] as const) {
 test('les fenêtres tiennent dans l’écran et sont accessibles', async ({ page }) => {
   await demarrer(page, 'rempli');
   await expect(page.locator('.statut')).toHaveCount(0);
-  for (const quoi of ['Un projet', 'Une action', 'Un client', 'Une échéance', 'Un achat et une vente']) {
+  for (const quoi of ['Un projet', 'Une action', 'Un client', 'Une échéance', 'Une campagne', 'Un achat et une vente']) {
     await page.getByRole('button', { name: 'Ajouter', exact: true }).first().click();
     await page.getByRole('dialog').getByText(quoi, { exact: true }).click();
     await controler(page, `fenetre-${quoi.toLowerCase().replaceAll(' ', '-')}`);
