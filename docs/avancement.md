@@ -5,7 +5,7 @@
 | 1. Piloter | Fusionné et en ligne le 2 janvier 2027 : https://lively-cliff-0fa28081e.3.azurestaticapps.net |
 | 2. Vendre | Fusionné et en ligne le 2 janvier 2027 |
 | 3. Chiffrer | Fusionné et en ligne le 2 janvier 2027. Reste la validation sur trois cas réels : moins de 10 % d'écart avec le calculateur officiel |
-| 4. Apprendre | Construit, en pull request. 62 liens officiels sur 65 vérifiés le 2 janvier 2027, trois restent à ouvrir à la main |
+| 4. Apprendre | Construit, en pull request. 64 liens officiels sur 65 vérifiés le 2 janvier 2027, un reste à ouvrir à la main |
 | 5. Connecter | À faire, seulement avec accord sur le coût et l'accès |
 
 ## Décisions prises
@@ -50,7 +50,7 @@
 - Le dépôt GitHub est public. Passage en privé conseillé, décision de l'utilisateur.
 - Le 2 janvier 2027, pages Microsoft ouvertes et règles passées en « vérifié » : paiements d'incentives, examens, fins de support 2016, réservations, plans d'économies, Azure Hybrid Benefit, 70 points du score. Restent « à confirmer » : prospection (CNIL) et taux d'incentives (3 % et 7 %).
 - Barème détaillé du score partenaire : la page officielle existe (learn.microsoft.com/en-us/partner-center/membership/solutions-partner-azure). Les points concordent avec l'application, mais Microsoft accepte plus de certifications que notre liste. À compléter, puis à comparer avec Partner Center.
-- Trois liens non vérifiés, car bloqués depuis l'atelier de construction : itcloud.ca, cnil.fr et le centre marketing partenaire de Microsoft.
+- Un lien non vérifié : la page d'aide du centre marketing partenaire de Microsoft. Son certificat n'est pas reconnu par l'atelier de construction. À ouvrir à la main (Équipes, Marketing).
 - Noms changés par Microsoft : Azure Migrate devient Azure Catalyst, Azure AI Search devient Foundry IQ. L'examen AZ-400 est retiré le 1er février 2027.
 - Les textes des fiches et des modules sont à relire par une personne technique.
 - Les modules annoncent dix minutes : durée estimée, à mesurer avec de vrais utilisateurs.

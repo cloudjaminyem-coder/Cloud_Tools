@@ -1,9 +1,19 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { aller, dans, demarrer, ouvrirAjout } from './outils';
 
 const annee = new Date().getFullYear(), passe = `${annee - 1}-12`;
 const csv = (t: string) => ({ name: 'releve.csv', mimeType: 'text/csv', buffer: Buffer.from(t) });
+
+/** Une écriture longue occupe la base pendant une seconde et demie, comme sur un appareil lent. */
+const occuperBase = (page: Page) => page.evaluate(() => new Promise<void>((pret) => {
+  const o = indexedDB.open('plan-azure');
+  o.onsuccess = () => {
+    const m = o.result.transaction([...o.result.objectStoreNames], 'readwrite').objectStore('meta'), fin = Date.now() + 1500;
+    const tenir = () => { m.get('version').onsuccess = () => { if (Date.now() < fin) tenir(); }; };
+    tenir(); pret();
+  };
+}));
 
 test("accueil : l'essentiel se voit sans faire défiler", async ({ page }) => {
   await demarrer(page, 'rempli');
@@ -204,15 +214,7 @@ test("stockage lent : rien ne s'affiche comme créé avant d'être enregistré",
   await page.getByLabel('Client', { exact: true }).fill('Client Démo');
   await page.getByLabel('Prochaine action').fill('Appeler le décideur');
   await page.getByLabel("Date de l'action").fill(dans(2));
-  // Une écriture longue occupe la base pendant une seconde et demie, comme sur un appareil lent.
-  await page.evaluate(() => new Promise<void>((pret) => {
-    const o = indexedDB.open('plan-azure');
-    o.onsuccess = () => {
-      const m = o.result.transaction([...o.result.objectStoreNames], 'readwrite').objectStore('meta'), fin = Date.now() + 1500;
-      const tenir = () => { m.get('version').onsuccess = () => { if (Date.now() < fin) tenir(); }; };
-      tenir(); pret();
-    };
-  }));
+  await occuperBase(page);
   await page.getByRole('button', { name: 'Créer le projet' }).click();
   await expect(page.locator('.prio').first()).toContainText('Appeler le décideur');
   await page.reload();
@@ -397,9 +399,11 @@ test('un projet de migration propose ses fiches et sa checklist', async ({ page 
   await aller(page, 'projet/ex-p1');
   await expect(page.getByRole('heading', { name: 'Checklist Azure : 0 sur 10' })).toBeVisible();
   await page.getByText('Points à mettre en place').click();
+  await occuperBase(page);
   await page.getByLabel('Budget et alerte de dépense créés').check();
   await page.getByLabel('Liaison avec les bureaux testée').check();
   await expect(page.getByRole('heading', { name: 'Checklist Azure : 2 sur 10' })).toBeVisible();
+  await expect(page.getByText('Enregistré', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Checklist Azure : 2 sur 10' })).toBeVisible();
   await page.getByRole('link', { name: /Azure Catalyst/ }).click();
