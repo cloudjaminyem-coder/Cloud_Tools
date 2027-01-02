@@ -110,7 +110,7 @@ test('importer un fichier Excel d’achats et ventes, puis masquer en rendez-vou
 test('mode rendez-vous : ni marge, ni grossiste, ni autre revendeur, sur aucun écran', async ({ page }) => {
   await demarrer(page, 'rempli');
   await page.getByRole('button', { name: 'Mode rendez-vous' }).click();
-  for (const e of ['accueil', 'projets/clients', 'client/ex-c1', 'projet/ex-p1', 'equipes/direction', 'equipes/commerce', 'equipes/marketing', 'pitch', 'pitch/daf/bleu/data', 'offre/data', 'offre/migration', 'outils', 'outils/import', 'reglages']) {
+  for (const e of ['accueil', 'projets/clients', 'client/ex-c1', 'projet/ex-p1', 'equipes/direction', 'equipes/commerce', 'equipes/marketing', 'pitch', 'pitch/daf/bleu/data', 'offre/data', 'offre/migration', 'outils', 'outils/import', 'outils/estimations', 'estimation/ex-e10', 'outils/audits', 'audit/ex-u1', 'outils/suivi', 'outils/score', 'outils/scenarios', 'outils/incentives', 'outils/marge', 'reglages']) {
     await aller(page, e);
     await page.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); });
     const t = await page.locator('body').innerText();
@@ -299,4 +299,65 @@ test('mise à jour : les données de la version précédente sont reprises', asy
   await expect(page.getByText('Ancien Revendeur').first()).toBeAttached();
   await expect(page.locator('.grand')).toHaveText('5');
   await expect(page.getByRole('button', { name: /Ancienne campagne/ })).toBeVisible();
+});
+
+test('chiffrer un projet : serveur, trois versions, marge, puis report dans le projet', async ({ page }) => {
+  await demarrer(page, 'rempli');
+  await aller(page, 'projet/ex-p4');
+  await page.getByRole('button', { name: 'Estimer ce projet' }).click();
+  await page.getByRole('button', { name: 'Créer puis ajouter les serveurs' }).click();
+  await page.getByRole('button', { name: 'Ajouter un serveur' }).click();
+  await page.getByLabel('Rôle du serveur').fill('Fichiers <b>démo</b>');
+  await page.getByLabel('Disque de données (facultatif)').fill('500');
+  await page.getByRole('button', { name: 'Ajouter ce serveur' }).click();
+  const total = page.locator('[data-test=estimation]');
+  await expect(total).toHaveText(/\d+\s€/);
+  const recommandee = await total.innerText();
+  await page.getByRole('button', { name: 'Économique', exact: true }).click();
+  await expect(total).not.toHaveText(recommandee);
+  await page.getByRole('button', { name: 'Recommandée', exact: true }).click();
+  await expect(total).toHaveText(recommandee);
+  await expect(page.getByText('Fichiers <b>démo</b>').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Modifier le prix' }).click();
+  await page.getByLabel('Contrat managé proposé').fill('250');
+  await page.getByLabel('Grossiste', { exact: true }).selectOption('ALSO');
+  await page.getByLabel('Votre remise sur le prix public chez ALSO').fill('12,5');
+  await page.getByRole('dialog').getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByRole('row', { name: /Marge Azure/ })).toContainText('12,5 %');
+  await page.getByRole('button', { name: 'Reporter dans le projet' }).click();
+  await expect(page.getByText('Ce montant est reporté dans le projet')).toBeVisible();
+  await page.reload();
+  await expect(total).toHaveText(recommandee);
+  const attente = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exporter en CSV' }).click();
+  expect(readFileSync(await (await attente).path(), 'utf8')).toContain('haute disponibilité');
+});
+
+test('audit de coûts : un constat estimé, puis corrigé', async ({ page }) => {
+  await demarrer(page, 'rempli');
+  await ouvrirAjout(page, 'Un audit de coûts');
+  await page.getByLabel('Client', { exact: true }).selectOption({ index: 1 });
+  await page.getByRole('button', { name: "Commencer l'audit" }).click();
+  await page.getByRole('button', { name: 'Ajouter un constat' }).click();
+  await page.getByLabel('Taille de chaque disque').fill('512');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.locator('[data-test=audit]')).toHaveText(/83\s€/);
+  await page.getByLabel(/^Corrigé/).check();
+  await expect(page.getByText(/dont 83\s€ déjà obtenus/)).toBeVisible();
+});
+
+test('calculateurs : remises enregistrées, hypothèses corrigées puis rendues', async ({ page }) => {
+  await demarrer(page, 'rempli');
+  await aller(page, 'outils/marge');
+  await page.getByLabel('Azure au prix public').fill('1000');
+  await page.getByLabel('ALSO').fill('30');
+  await page.getByRole('button', { name: 'Enregistrer mes remises' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('ALSO rapporte');
+  await aller(page, 'outils/scenarios');
+  const titre = page.getByRole('heading', { level: 1 }), avant = await titre.innerText();
+  await page.getByLabel('Consommation Azure par nouveau client').fill('2000');
+  await page.getByRole('button', { name: 'Recalculer' }).click();
+  await expect(titre).not.toHaveText(avant);
+  await page.getByRole('button', { name: 'Revenir aux valeurs proposées' }).click();
+  await expect(titre).toHaveText(avant);
 });

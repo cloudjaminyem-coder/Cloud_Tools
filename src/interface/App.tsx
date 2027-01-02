@@ -12,8 +12,11 @@ import { Champ, Dialogue, Formulaire, Icone, type NomIcone } from './base';
 import { ContexteFenetre, useFenetre, type Fenetre } from './fenetre';
 import { telecharger } from './fichiers';
 import { FormAchat, FormAction, FormAvancer, FormCampagne, FormClient, FormConsommation, FormEcheance, FormObjectifs, FormPerdre, FormProjet, FormRevendeur, nouveauRevendeur } from './formulaires';
+import { FormAudit, FormConstat, FormEstimation, FormOptions, FormServeur, FormTarif } from './formulairesChiffrage';
 import { aller, lien, useAdresse } from './navigation';
 import { Accueil } from './ecrans/Accueil';
+import { FicheAudit } from './ecrans/Audit';
+import { FicheEstimation } from './ecrans/Estimation';
 import { EcranDiagnostic } from './ecrans/Diagnostic';
 import { EspaceEquipes } from './ecrans/Equipes';
 import { EspaceOutils, Restaurer, useSauvegarder } from './ecrans/Outils';
@@ -23,7 +26,7 @@ import { EcranPitch, FicheOffre } from './ecrans/Vendre';
 
 const ESPACES: [string, string, NomIcone, string[]][] = [
   ['accueil', 'Accueil', 'accueil', ['accueil']], ['projets', 'Projets', 'projets', ['projets', 'projet', 'client']], ['equipes', 'Équipes', 'equipes', ['equipes', 'diagnostic', 'pitch', 'offre']],
-  ['outils', 'Outils', 'outils', ['outils']], ['apprendre', 'Apprendre', 'apprendre', ['apprendre']],
+  ['outils', 'Outils', 'outils', ['outils', 'estimation', 'audit']], ['apprendre', 'Apprendre', 'apprendre', ['apprendre']],
 ];
 
 export function App() {
@@ -90,7 +93,7 @@ function Coque() {
         {rappel && <div className="bandeau"><span>Des changements attendent une sauvegarde depuis plus d'une semaine.</span><button type="button" onClick={sauver}>Sauvegarder</button></div>}
         <main ref={principal} tabIndex={-1} key={d.revendeur.id}>
           {page === 'accueil' ? <Accueil /> : page === 'projets' ? <EspaceProjets page={sous} /> : page === 'projet' ? <FicheProjet id={sous ?? ''} /> : page === 'client' ? <FicheClient id={sous ?? ''} /> : page === 'equipes' ? <EspaceEquipes page={sous} />
-            : page === 'pitch' ? <EcranPitch choix={adresse.slice(1)} /> : page === 'offre' ? <FicheOffre id={sous ?? ''} /> : page === 'diagnostic' ? <EcranDiagnostic etape={sous} /> : page === 'outils' ? <EspaceOutils page={sous} /> : page === 'apprendre' ? <Apprendre /> : page === 'reglages' ? <EcranReglages /> : <Introuvable />}
+            : page === 'pitch' ? <EcranPitch choix={adresse.slice(1)} /> : page === 'offre' ? <FicheOffre id={sous ?? ''} /> : page === 'diagnostic' ? <EcranDiagnostic etape={sous} /> : page === 'outils' ? <EspaceOutils page={sous} /> : page === 'estimation' ? <FicheEstimation id={sous ?? ''} /> : page === 'audit' ? <FicheAudit id={sous ?? ''} /> : page === 'apprendre' ? <Apprendre /> : page === 'reglages' ? <EcranReglages /> : <Introuvable />}
         </main>
       </div>
       {fenetre && <Fenetres key={JSON.stringify(fenetre)} f={fenetre} />}
@@ -110,6 +113,12 @@ function Fenetres({ f }: { f: Fenetre }) {
     case 'action': return <FormAction id={f.id} projetId={f.projetId} service={f.service} />;
     case 'campagne': return <FormCampagne id={f.id} />;
     case 'achat': return <FormAchat />;
+    case 'estimation': return <FormEstimation id={f.id} projetId={f.projetId} />;
+    case 'serveur': return <FormServeur estimationId={f.estimationId} id={f.id} />;
+    case 'options': return <FormOptions id={f.id} />;
+    case 'tarif': return <FormTarif id={f.id} />;
+    case 'audit': return <FormAudit clientId={f.clientId} />;
+    case 'constat': return <FormConstat auditId={f.auditId} id={f.id} />;
     case 'avancer': return <FormAvancer id={f.id} />;
     case 'perdre': return <FormPerdre id={f.id} />;
     case 'consommation': return <FormConsommation clientId={f.clientId} />;
@@ -118,14 +127,16 @@ function Fenetres({ f }: { f: Fenetre }) {
 
 function Ajouter() {
   const { ouvrir, fermer } = useFenetre(), { reglages } = useMagasin();
-  const choix: [string, string, Fenetre][] = [['Un projet', 'Client, offre et prochaine action', { type: 'projet' }], ['Une action', 'Qui fait quoi, et quand', { type: 'action' }], ['Un client', 'Nom, secteur, contrat', { type: 'client' }], ['Une échéance', 'Examen ou incentive', { type: 'echeance' }], ['Une campagne', 'Date, offre et leads visés', { type: 'campagne' }], ...(reglages.modeRdv ? [] : [['Un achat et une vente', 'Pour suivre la marge par grossiste', { type: 'achat' }] as [string, string, Fenetre]])];
+  const choix: [string, string, Fenetre][] = [['Un projet', 'Client, offre et prochaine action', { type: 'projet' }], ['Une action', 'Qui fait quoi, et quand', { type: 'action' }], ['Un client', 'Nom, secteur, contrat', { type: 'client' }], ['Une estimation Azure', 'Trois versions chiffrées', { type: 'estimation' }], ['Un audit de coûts', 'Ce que le client paie pour rien', { type: 'audit' }], ['Une échéance', 'Examen ou incentive', { type: 'echeance' }], ['Une campagne', 'Date, offre et leads visés', { type: 'campagne' }], ...(reglages.modeRdv ? [] : [['Un achat et une vente', 'Pour suivre la marge par grossiste', { type: 'achat' }] as [string, string, Fenetre]])];
   return <Dialogue titre="Ajouter"><div className="choix">{choix.map(([t, a, f]) => <button key={t} type="button" onClick={() => { ouvrir(f); }}><span><strong>{t}</strong><br /><span className="gris" style={{ fontWeight: 400 }}>{a}</span></span></button>)}<a href={lien('outils', 'import')} onClick={fermer}><span><strong>Un fichier Excel ou CSV</strong><br /><span className="gris">Consommation{reglages.modeRdv ? '' : ', achats et ventes'}</span></span></a></div></Dialogue>;
 }
 
-const PAGES: [string, string, string][] = [['diagnostic/entreprise', 'Diagnostic', 'Direction'], ['equipes/direction', 'Trajectoire, décisions et notes', 'Direction'], ['projets/clients', 'Clients', 'Liste'], ['projets/actions', 'Actions', 'Liste'], ['projets/echeances', 'Échéances et agenda', 'Liste'], ['outils/import', 'Importer un fichier Excel ou CSV', 'Outils'], ['outils/sauvegarde', 'Sauvegarder et restaurer', 'Outils'], ['reglages', 'Réglages, rôle et équipe', 'Réglages'],
+const PAGES: [string, string, string][] = [['diagnostic/entreprise', 'Diagnostic', 'Direction'], ['equipes/direction', 'Trajectoire, décisions et notes', 'Direction'], ['projets/clients', 'Clients', 'Liste'], ['projets/actions', 'Actions', 'Liste'], ['projets/echeances', 'Échéances et agenda', 'Liste'], ['outils/import', 'Importer un fichier Excel ou CSV', 'Outils'], ['outils/sauvegarde', 'Sauvegarder et restaurer', 'Outils'], ['outils/estimations', 'Estimations Azure', 'Outils'], ['outils/audits', 'Audits de coûts', 'Outils'], ['outils/suivi', 'Suivi des projets et charge', 'Outils'], ['outils/score', 'Score partenaire Microsoft', 'Outils'], ['outils/scenarios', 'Trois scénarios et hypothèses', 'Outils'], ['outils/incentives', 'Calcul des incentives', 'Outils'], ['outils/marge', 'Marge par grossiste', 'Outils'], ['reglages', 'Réglages, rôle et équipe', 'Réglages'],
   ['pitch', 'Préparer un pitch', 'Commerce'], ['equipes/marketing', 'Campagnes, leads et e-mails', 'Marketing'], ...OFFRES.map((o): [string, string, string] => [`offre/${o.id}`, o.nom, "Fiche d'offre"])];
+/** Écrans fermés en mode rendez-vous. */
+const INTERNES = ['outils/incentives', 'outils/marge'];
 function Recherche() {
-  const d = useDossier(), { ouvrir, fermer } = useFenetre(), [q, setQ] = useState(''), r = rechercher(d, q, PAGES.map(([id, titre, detail]): Resultat => ({ type: 'page', id, titre, detail })));
+  const d = useDossier(), { reglages } = useMagasin(), { ouvrir, fermer } = useFenetre(), [q, setQ] = useState(''), r = rechercher(d, q, PAGES.filter(([id]) => !reglages.modeRdv || !INTERNES.includes(id)).map(([id, titre, detail]): Resultat => ({ type: 'page', id, titre, detail })));
   const choisir = (x: Resultat) => { if (x.type === 'action') ouvrir({ type: 'action', id: x.id }); else if (x.type === 'echeance' || x.type === 'campagne') ouvrir({ type: x.type, id: x.id }); else { fermer(); if (x.type === 'page') aller(...x.id.split('/')); else aller(x.type, x.id); } };
   return <Dialogue titre="Rechercher"><div className="champ"><label htmlFor="recherche">Client, projet, action ou écran</label><input id="recherche" type="search" value={q} autoComplete="off" onChange={(e) => { setQ(e.target.value); }} /></div><p role="status" className="gris">{q.trim() ? (r.length ? `${r.length} résultat${r.length > 1 ? 's' : ''}` : 'Aucun résultat. Essayez un autre mot.') : ''}</p><div className="choix">{r.map((x) => <button key={x.type + x.id} type="button" onClick={() => { choisir(x); }}><span><strong>{x.titre}</strong><br /><span className="gris" style={{ fontWeight: 400 }}>{x.detail}</span></span></button>)}</div></Dialogue>;
 }

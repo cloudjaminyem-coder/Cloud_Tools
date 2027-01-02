@@ -1,5 +1,5 @@
 import { plusJours, plusMois, moisDe } from '../calculs/dates';
-import { donneesVides, type Chiffre, type Donnees, type Projet } from './modele';
+import { donneesVides, type Chiffre, type Donnees, type Projet, type Serveur } from './modele';
 
 /** Revendeur, clients et chiffres entièrement fictifs. Les dates suivent le jour d'ouverture. */
 export function creerExemple(auj: string): Donnees {
@@ -7,7 +7,7 @@ export function creerExemple(auj: string): Donnees {
   const c = (valeur: number, origine: Chiffre['origine'] = 'saisi'): Chiffre => ({ valeur, origine, le: auj });
   const dans = (n: number) => plusJours(auj, n);
   d.revendeurs.push({
-    id: rid, nom: 'Horizon IT', fictif: true, creeLe: auj, voirMarges: true,
+    id: rid, nom: 'Horizon IT', fictif: true, creeLe: auj, voirMarges: true, remises: { 'Ingram Micro': 12, ALSO: 11.5, 'TD SYNNEX (ex-Tech Data)': 11 },
     diagnostic: {
       metier: 'infra', activites: ['msp', 'bureau'], ca: 4200000, effectif: 24, clients: 180, rec: 18, pme: '1', secteurs: ['industrie', 'services', 'btp'],
       exo: `${auj.slice(0, 4)}-01`, cible: 4800000, budget: 45000, offre: '0', com: 4, av: 1, tech: 9, mkt: 0.5, support: '1', camp: 2, contacts: 650, cas: 1,
@@ -57,6 +57,18 @@ export function creerExemple(auj: string): Donnees {
   campagne('ex-m1', 'Testez votre sauvegarde', 'pra', 'email', -60, 15, { leads: 14, rendezVous: 5 });
   campagne('ex-m2', 'Serveurs en fin de support', 'migration', 'webinaire', -25, 15, { leads: 8, rendezVous: 2 });
   campagne('ex-m3', 'Atelier sauvegarde', 'pra', 'atelier', 21, 10);
+  const serveur = (id: string, nom: string, vcpu: number, memoire: number, donnees: number | undefined, plus: Partial<Serveur> = {}): Serveur => ({ id, nom, nombre: 1, environnement: 'production', vcpu, memoire, disqueSysteme: 128, disqueDonnees: donnees, systeme: 'windows', sql: false, heures: 730, charge: 'soutenue', usage: 'stable', ...plus });
+  d.estimations.push({
+    id: 'ex-e10', revendeurId: rid, nom: 'Migration de quatre serveurs', projetId: 'ex-p1', creeLe: auj, licenceWindows: true, licenceSql: false, sauvegarde: { active: true },
+    reseau: { sortie: 200, ip: 1, vpn: true, pareFeu: false, bastion: false }, securite: { defender: 'p2', journaux: 5 }, majoration: 0, grossiste: 'ALSO', contrat: 350, version: 'recommandée',
+    serveurs: [serveur('s1', 'Annuaire', 2, 4, undefined, { charge: 'légère' }), serveur('s2', 'Fichiers', 2, 8, 1024), serveur('s3', 'Application métier', 4, 16, 256, { usage: 'évolutif' }), serveur('s4', 'Recette', 2, 8, undefined, { environnement: 'test', heures: 217, charge: 'légère' })],
+  });
+  d.audits.push({ id: 'ex-u1', revendeurId: rid, clientId: 'ex-c5', le: auj, constats: [
+    { id: 'k1', type: 'disque', ressource: 'Anciens disques de test', quantite: 2, disque: 'premium', go: 512, fait: false },
+    { id: 'k2', type: 'ip', ressource: 'Adresses sans machine', quantite: 3, fait: true },
+    { id: 'k3', type: 'réservation', ressource: 'Réservation de 2025', quantite: 1, cout: 140, usage: 60, fait: false },
+    { id: 'k4', type: 'snapshot', ressource: 'Copies avant migration', quantite: 1, fait: false },
+  ] });
   for (let m = 5; m >= 0; m--) for (const [g, a] of [['Ingram Micro', 1500], ['ALSO', 800], ['TD SYNNEX (ex-Tech Data)', 590]] as const) {
     const mois = plusMois(dernier, -m), achat = a + (5 - m) * 20;
     d.achatsVentes.push({ id: `${rid}|${mois}|${g}`, revendeurId: rid, mois, grossiste: g, achat: c(achat, 'importé'), vente: c(Math.round(achat * (g === 'ALSO' ? 1.14 : 1.11)), 'importé') });

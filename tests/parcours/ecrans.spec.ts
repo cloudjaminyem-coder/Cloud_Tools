@@ -2,8 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { aller, demarrer } from './outils';
 
-const ECRANS = ['accueil', 'projets', 'projets/clients', 'projets/actions', 'projets/echeances', 'equipes/direction', 'equipes/commerce', 'equipes/marketing', 'equipes/technique', 'diagnostic/entreprise', 'diagnostic/competences', 'diagnostic/partenariats', 'outils', 'outils/import', 'outils/sauvegarde', 'apprendre', 'reglages', 'pitch', 'pitch/daf', 'pitch/daf/bleu', 'pitch/daf/bleu/migration', 'pitch/chef/jaune/ia', 'offre/migration', 'offre/bdd'];
-const FICHES = ['projet/ex-p1', 'projet/ex-p3', 'client/ex-c5'];
+const ECRANS = ['accueil', 'projets', 'projets/clients', 'projets/actions', 'projets/echeances', 'equipes/direction', 'equipes/commerce', 'equipes/marketing', 'equipes/technique', 'diagnostic/entreprise', 'diagnostic/competences', 'diagnostic/partenariats', 'outils', 'outils/import', 'outils/sauvegarde', 'outils/estimations', 'outils/audits', 'outils/suivi', 'outils/score', 'outils/scenarios', 'outils/incentives', 'outils/marge', 'apprendre', 'reglages', 'pitch', 'pitch/daf', 'pitch/daf/bleu', 'pitch/daf/bleu/migration', 'pitch/chef/jaune/ia', 'offre/migration', 'offre/bdd'];
+const FICHES = ['projet/ex-p1', 'projet/ex-p3', 'client/ex-c5', 'estimation/ex-e10', 'audit/ex-u1'];
 
 async function controler(page: Page, nom: string) {
   const exces = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -16,10 +16,10 @@ async function controler(page: Page, nom: string) {
   expect.soft(orange, `${nom} : une seule action principale`).toBeLessThanOrEqual(1);
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect.soft(violations.map((v) => `${nom} : ${v.id} ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
-  await page.screenshot({ path: `captures/${test.info().project.name}/${nom.replaceAll('/', '-')}.png`, fullPage: true });
+  await page.screenshot({ path: `captures/${test.info().project.name}/${nom.replaceAll('/', '-')}.png`, fullPage: !nom.startsWith('fenetre-') });
 }
 
-const groupes = (l: string[]) => [l.slice(0, 7), l.slice(7, 14), l.slice(14, 21), l.slice(21)].filter((g) => g.length);
+const groupes = (l: string[]) => Array.from({ length: Math.ceil(l.length / 7) }, (_, i) => l.slice(i * 7, i * 7 + 7));
 for (const etat of ['vide', 'rempli'] as const) {
   for (const groupe of groupes(etat === 'rempli' ? [...ECRANS, ...FICHES] : ECRANS)) {
     test(`${etat} : ${groupe.join(', ')}`, async ({ page }) => {
@@ -41,10 +41,21 @@ for (const etat of ['vide', 'rempli'] as const) {
 test('les fenêtres tiennent dans l’écran et sont accessibles', async ({ page }) => {
   await demarrer(page, 'rempli');
   await expect(page.locator('.statut')).toHaveCount(0);
-  for (const quoi of ['Un projet', 'Une action', 'Un client', 'Une échéance', 'Une campagne', 'Un achat et une vente']) {
+  for (const quoi of ['Un projet', 'Une action', 'Un client', 'Une échéance', 'Une campagne', 'Un achat et une vente', 'Une estimation Azure', 'Un audit de coûts']) {
     await page.getByRole('button', { name: 'Ajouter', exact: true }).first().click();
     await page.getByRole('dialog').getByText(quoi, { exact: true }).click();
     await controler(page, `fenetre-${quoi.toLowerCase().replaceAll(' ', '-')}`);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  }
+});
+
+test('les fenêtres du chiffrage tiennent dans l’écran et sont accessibles', async ({ page }) => {
+  await demarrer(page, 'rempli');
+  for (const [ecran, bouton, nom] of [['estimation/ex-e10', 'Ajouter un serveur', 'serveur'], ['estimation/ex-e10', 'Modifier les options', 'options'], ['estimation/ex-e10', 'Modifier le prix', 'prix'], ['audit/ex-u1', 'Ajouter un constat', 'constat']] as const) {
+    await aller(page, ecran);
+    await page.getByRole('button', { name: bouton }).click();
+    await controler(page, `fenetre-${nom}`);
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
   }

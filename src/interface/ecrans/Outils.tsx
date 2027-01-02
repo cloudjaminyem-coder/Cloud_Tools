@@ -7,18 +7,36 @@ import type { Donnees } from '../../donnees/modele';
 import { nouvelId, useDossier, useMagasin } from '../../etat/Magasin';
 import { telecharger } from '../fichiers';
 import { lien } from '../navigation';
+import { ListeAudits } from './Audit';
+import { CalculIncentives, CalculMarge, Scenarios, Score } from './Calculateurs';
+import { ListeEstimations } from './Estimation';
+import { Suivi } from './Suivi';
 
-export function EspaceOutils({ page }: { page?: string }) { return page === 'import' ? <Import /> : page === 'sauvegarde' ? <Sauvegarde /> : <Outils />; }
+export function EspaceOutils({ page }: { page?: string }) {
+  switch (page) {
+    case 'import': return <Import />;
+    case 'sauvegarde': return <Sauvegarde />;
+    case 'estimations': return <ListeEstimations />;
+    case 'audits': return <ListeAudits />;
+    case 'suivi': return <Suivi />;
+    case 'score': return <Score />;
+    case 'incentives': return <CalculIncentives />;
+    case 'marge': return <CalculMarge />;
+    case 'scenarios': return <Scenarios />;
+    default: return <Outils />;
+  }
+}
 
 function Outils() {
-  const { reglages } = useMagasin();
+  const d = useDossier(), { reglages } = useMagasin(), rdv = reglages.modeRdv;
+  const groupes: [string, [string, string, string][]][] = [
+    ['Chiffrer', [['estimations', 'Estimation Azure', `Trois versions chiffrées, avec les économies possibles${d.estimations.length ? `. ${pluriel(d.estimations.length, 'estimation')}` : ''}`], ['audits', 'Audit de coûts', `Ce qu'un client paie pour rien${d.audits.length ? `. ${pluriel(d.audits.length, 'audit')}` : ''}`]]],
+    ['Calculer', [['scenarios', 'Trois scénarios', 'Votre revenu dans trois, six et neuf ans, avec vos hypothèses'], ['score', 'Score partenaire', 'Les points qui manquent pour une désignation Microsoft'], ...(rdv ? [] : [['incentives', 'Incentives', 'Le gain possible et les conditions à remplir'], ['marge', 'Marge par grossiste', 'Qui vous rapporte le plus, à volume égal']] as [string, string, string][])]],
+    ['Suivre', [['suivi', 'Suivi des projets', 'Tous les projets, les retards et la charge par personne']]],
+    ['Vos données', [['import', 'Importer un fichier', `Consommation Azure${rdv ? '' : ', achats et ventes'}, depuis Excel ou CSV`], ['sauvegarde', 'Sauvegarder et restaurer', "Un fichier pour protéger vos données ou changer d'appareil"]]],
+  ];
   return (
-    <div className="pile large"><h1>Importez vos chiffres, gardez une copie</h1>
-      <ul className="liste">
-        <li><a className="rang" href={lien('outils', 'import')}><span><h2>Importer un fichier</h2><span className="gris">Consommation Azure{reglages.modeRdv ? '' : ', achats et ventes'}, depuis Excel ou CSV</span></span></a></li>
-        <li><a className="rang" href={lien('outils', 'sauvegarde')}><span><h2>Sauvegarder et restaurer</h2><span className="gris">Un fichier pour protéger vos données ou changer d'appareil</span></span></a></li>
-      </ul>
-      <section className="pile"><h2>Au lot 3</h2><p className="gris">Estimation Azure en trois versions, audit des coûts d'un client, tableau de suivi des projets, calculateurs et prix officiels.</p></section></div>
+    <div className="pile large"><h1>Chiffrez un projet, trouvez des économies</h1><div className="outils">{groupes.map(([titre, l]) => <section key={titre} className="pile serre"><h2>{titre}</h2><ul className="liste">{l.map(([id, nom, aide]) => <li key={id}><a className="rang" href={lien('outils', id)}><span><strong>{nom}</strong><br /><span className="gris">{aide}</span></span></a></li>)}</ul></section>)}</div></div>
   );
 }
 

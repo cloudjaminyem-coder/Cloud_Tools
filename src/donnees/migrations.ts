@@ -13,8 +13,11 @@ function versCampagnes(d: Record<string, unknown>): Record<string, unknown> {
   };
 }
 
+/** Version 3 : estimations Azure et audits de coûts. */
+const versChiffrage: Migration = (d) => ({ ...d, estimations: [], audits: [] });
+
 /** Clé : version de départ. */
-export const MIGRATIONS: Record<number, Migration> = { 1: versCampagnes };
+export const MIGRATIONS: Record<number, Migration> = { 1: versCampagnes, 2: versChiffrage };
 
 export class DonneesIllisibles extends Error {}
 

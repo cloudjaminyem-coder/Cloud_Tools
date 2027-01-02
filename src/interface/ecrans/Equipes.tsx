@@ -17,6 +17,8 @@ import { lien } from '../navigation';
 import { Marge } from './Accueil';
 import { Campagnes, Courriels, OutilsEditeurs } from './Marketing';
 import { ListeActions } from './Projets';
+import { ScoreResume } from './Calculateurs';
+import { ChargeEquipe } from './Suivi';
 import { Declics, OffresCommerce, TeteCommerce } from './Vendre';
 
 /** Sans page demandée, l'espace s'ouvre sur le service du rôle choisi. */
@@ -51,7 +53,7 @@ function Direction() {
               <li>{h.nouveaux} nouveaux clients la première année, puis {h.accel} % de plus chaque année. Scénario {SCENARIOS[scenario].nom.toLowerCase()} : ce nombre est multiplié par {String(SCENARIOS[scenario].facteur).replace('.', ',')}.</li>
               <li>{fEuros(h.acr)} d'Azure par mois et par nouveau client.</li><li>{h.contrat} % des nouveaux clients signent un contrat de {fEuros(h.svc)} par mois.</li><li>{h.perte} % des clients partent chaque année.</li>
               {!reglages.modeRdv && <li>Marges : {h.mAz} % sur Azure, {h.mSvc} % sur les contrats, {h.mPro} % sur les projets.</li>}<li>Point de départ : {fNombre(Number(r.az))} clients, {fEuros(Number(r.acr))} d'Azure et {fEuros(contratsDe(d).montant)} de contrats par mois.</li></ul></div>
-          </div></details></> : <Manque quoi="Trajectoire" cles={CLES_TRAJECTOIRE.filter((k) => r[k] === undefined || r[k] === '')} />}
+          </div><p><a href={lien('outils', 'scenarios')}>Modifier les hypothèses</a></p></details></> : <Manque quoi="Trajectoire" cles={CLES_TRAJECTOIRE.filter((k) => r[k] === undefined || r[k] === '')} />}
       </div>
       <div className="deux">
         <section className="pile"><h2>{dec.length ? `${pluriel(dec.length, 'décision')} à prendre` : 'Aucune décision en attente'}</h2>
@@ -100,6 +102,6 @@ function ServiceSimple({ service }: { service: Service }) {
           {service === 'commerce' && <OffresCommerce />}
           {service === 'technique' && <section className="pile"><h2>{certifs.length ? pluriel(certifs.length, 'examen prévu', 'examens prévus') : 'Aucun examen prévu'}</h2><ul>{certifs.map((c) => <li key={c.id}>{c.titre}</li>)}</ul><p className="aide">{REGLES.examens.texte} <a href={REGLES.examens.lien} target="_blank" rel="noreferrer">{REGLES.examens.source}</a>.</p><div><button type="button" onClick={() => { ouvrir({ type: 'echeance' }); }}>Ajouter une date d'examen</button></div></section>}
           <section><NoteServiceLigne nom={SERVICES.find(([s]) => s === service)?.[1] ?? ''} n={n} /></section></div></div>
-      <PlanPropose service={service} />{service === 'technique' && <p className="gris">La charge détaillée et le score partenaire Microsoft arrivent au lot 3.</p>}</>
+      <PlanPropose service={service} />{service === 'technique' && <div className="deux"><ChargeEquipe /><ScoreResume /></div>}</>
   );
 }

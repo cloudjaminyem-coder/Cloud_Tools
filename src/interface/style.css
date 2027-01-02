@@ -116,7 +116,7 @@ summary { cursor: pointer; min-height: 44px; display: flex; align-items: center;
 .colonnes { display: grid; gap: 24px; }
 .projet { display: grid; gap: 6px; padding: 14px 0; border-top: 1px solid var(--filet); color: var(--encre); text-decoration: none; }
 .projet:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
-.deux { display: grid; gap: 40px 56px; }
+.deux, .outils { display: grid; gap: 40px 56px; }
 
 /* Pitch et e-mails */
 .accroche { font: 750 clamp(26px, 3.4vw, 40px)/1.15 var(--titre); border-left: 6px solid var(--vif); padding-left: 16px; max-width: 30em; }
@@ -143,6 +143,8 @@ dialog::backdrop { background: rgb(13 11 10 / .6); }
 .fen-tete { position: sticky; top: 0; z-index: 1; background: var(--fond); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 12px 12px 20px; border-bottom: 1px solid var(--filet); }
 .fen-corps { padding: 20px; display: grid; gap: 18px; }
 .fen-pied { position: sticky; bottom: 0; background: var(--fond); border-top: 1px solid var(--filet); margin: 0 -20px -20px; padding: 12px 20px; display: flex; gap: 12px; flex-wrap: wrap; }
+/* Dans une page, les boutons suivent les champs au lieu de les recouvrir. */
+main .fen-pied { position: static; margin: 0; padding: 12px 0; border-top: 0; }
 .choix { display: grid; gap: 0; }
 .choix button, .choix a { justify-content: flex-start; text-align: left; border: 0; border-top: 1px solid var(--filet); min-height: 56px; padding: 10px 4px; display: flex; gap: 14px; align-items: center; color: var(--encre); text-decoration: none; }
 .accueil-1 { max-width: 720px; margin: 0 auto; padding: 40px 20px 60px; }
@@ -171,7 +173,7 @@ dialog::backdrop { background: rgb(13 11 10 / .6); }
   .sujets { grid-template-columns: 1fr 1fr; margin-top: 64px; }
   .sujets > div { display: grid; gap: 56px; align-content: start; }
   .colonnes { grid-template-columns: repeat(3, 1fr); gap: 40px; }
-  .deux { grid-template-columns: 7fr 5fr; }
+  .deux { grid-template-columns: 7fr 5fr; } .outils { grid-template-columns: 1fr 1fr; }
   .barres { height: 220px; } .annees { height: 300px; }
 }
 @media (prefers-reduced-motion: no-preference) { .jauge i { transition: width .3s; } }
