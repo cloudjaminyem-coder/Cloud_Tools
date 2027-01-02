@@ -3,7 +3,7 @@ import { TYPES_CONSTAT } from '../calculs/audit';
 import { fNombre } from '../calculs/format';
 import { HEURES_MOIS } from '../calculs/prixAzure';
 import { GROSSISTES } from '../contenus/grossistes';
-import { nomOffre } from '../contenus/offres';
+import { enPhrase, nomOffre } from '../contenus/offres';
 import { PRIX } from '../contenus/prix';
 import { poser, type Modification } from '../donnees/depot';
 import type { Audit, Constat, Estimation, Serveur } from '../donnees/modele';
@@ -22,7 +22,7 @@ const entier = (l: Lecteur, nom: string, message: string) => { const v = positif
 
 export function FormEstimation({ id, projetId }: { id?: string; projetId?: string }) {
   const d = useDossier(), { modifier, auj } = useMagasin(), { fermer } = useFenetre(), e = d.estimations.find((x) => x.id === id);
-  const nomProjet = (pid?: string) => { const p = d.projets.find((x) => x.id === pid); return p ? `${d.clients.find((c) => c.id === p.clientId)?.nom ?? ''} : ${nomOffre(p.offre).toLowerCase()}` : ''; };
+  const nomProjet = (pid?: string) => { const p = d.projets.find((x) => x.id === pid); return p ? `${d.clients.find((c) => c.id === p.clientId)?.nom ?? ''} : ${enPhrase(nomOffre(p.offre))}` : ''; };
   const valider = async (l: Lecteur) => {
     const nom = l.requis('nom', "Donnez un nom à l'estimation.");
     if (!bon(l)) return false;

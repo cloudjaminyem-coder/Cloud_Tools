@@ -37,8 +37,8 @@ describe('versions', () => {
 
 describe('depuis la version 1', () => {
   const ancien = () => {
-    const d: Omit<typeof ex, 'campagnes' | 'estimations' | 'audits'> & { campagnes?: unknown; estimations?: unknown; audits?: unknown } = structuredClone(ex);
-    delete d.campagnes; delete d.estimations; delete d.audits;
+    const d: Omit<typeof ex, 'campagnes' | 'estimations' | 'audits' | 'progressions'> & { campagnes?: unknown; estimations?: unknown; audits?: unknown; progressions?: unknown } = structuredClone(ex);
+    delete d.campagnes; delete d.estimations; delete d.audits; delete d.progressions;
     const campagne = { id: 'vieille', revendeurId: 'exemple', type: 'campagne', titre: 'Salon', date: '2027-02-01', aConfirmer: true, fait: false, note: 'Stand 4' };
     return { ...d, echeances: [...d.echeances, campagne] };
   };
@@ -46,10 +46,10 @@ describe('depuis la version 1', () => {
   it('une campagne enregistrée en échéance devient une campagne, sans rien perdre d’autre', () => {
     const r = lireSauvegarde(JSON.stringify({ format: 'plan-azure-revendeurs', version: 1, le: '2027-01-01', donnees: ancien() })).donnees;
     expect(r.campagnes).toEqual([attendue]);
-    expect(r).toEqual({ ...ex, campagnes: [attendue], estimations: [], audits: [] });
+    expect(r).toEqual({ ...ex, campagnes: [attendue], estimations: [], audits: [], progressions: [] });
   });
   it('la base déjà présente sur un appareil est convertie à l’ouverture', async () => {
-    const d = ancien(), noms = Object.keys(d) as Exclude<keyof typeof d, 'campagnes' | 'estimations' | 'audits'>[];
+    const d = ancien(), noms = Object.keys(d) as Exclude<keyof typeof d, 'campagnes' | 'estimations' | 'audits' | 'progressions'>[];
     const v1 = await openDB('ancienne', 1, { upgrade(b) { for (const c of noms) b.createObjectStore(c, { keyPath: 'id' }); b.createObjectStore('meta'); } });
     for (const c of noms) for (const x of d[c]) await v1.put(c, x);
     await v1.put('meta', 1, 'version'); await v1.put('meta', { theme: 'sombre', modeRdv: false }, 'reglages'); v1.close();
@@ -65,6 +65,14 @@ describe('depuis la version 1', () => {
     const v1 = await openDB('occupee', 1, { upgrade(b) { b.createObjectStore('meta'); } });
     await expect(creerDepotIndexedDB('occupee')).rejects.toThrow('autre onglet');
     v1.close();
+  });
+});
+
+describe('depuis la version 3', () => {
+  it('rien ne change, et la progression part de zéro', () => {
+    const v3: Partial<typeof ex> = structuredClone(ex);
+    delete v3.progressions;
+    expect(lireInstantane({ version: 3, donnees: v3 })).toEqual({ ...ex, progressions: [] });
   });
 });
 

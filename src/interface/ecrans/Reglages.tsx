@@ -8,10 +8,6 @@ import { Supprimer } from '../base';
 import { useFenetre } from '../fenetre';
 import { lien } from '../navigation';
 
-export function Apprendre() {
-  return <div className="pile large"><h1>Cet espace ouvre au lot 4</h1><p>Vous y trouverez des fiches courtes par service Azure, des parcours de dix minutes par rôle, les programmes Microsoft et un glossaire.</p><div><a className="bouton" href={lien('equipes', 'direction')}>En attendant, faire le point avec le diagnostic</a></div></div>;
-}
-
 export function EcranReglages() {
   const d = useDossier(), { reglages, regler, modifier, donnees } = useMagasin(), { ouvrir } = useFenetre(), [nom, setNom] = useState(''), [service, setService] = useState<string>('commerce'), r = d.revendeur;
   const maj = (x: Partial<Revendeur>) => { void modifier([poser('revendeurs', { ...r, ...x })], true); };

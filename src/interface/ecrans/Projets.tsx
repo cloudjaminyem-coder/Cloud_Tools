@@ -3,11 +3,12 @@ import { plusMois } from '../../calculs/dates';
 import { echeancesOuvertes } from '../../calculs/echeances';
 import { fDelai, fEuros, fJour, fMois, fPourcent, pluriel } from '../../calculs/format';
 import { ecrireIcs } from '../../calculs/ics';
+import { detacher } from '../../calculs/formation';
 import { enRetard, pointsManquants, prochaineAction, reculer } from '../../calculs/projets';
 import { revenu, revenuProjet } from '../../calculs/revenu';
 import { SECTEURS, libelle } from '../../contenus/listes';
 import { estIdOffre } from '../../contenus/fiches';
-import { nomOffre } from '../../contenus/offres';
+import { enPhrase, nomOffre } from '../../contenus/offres';
 import { PHASES, defPhase } from '../../contenus/phases';
 import { SERVICES } from '../../contenus/roles';
 import { poser, retirer } from '../../donnees/depot';
@@ -18,6 +19,7 @@ import { useFenetre } from '../fenetre';
 import { telecharger } from '../fichiers';
 import { aller, lien } from '../navigation';
 import { RangEcheance } from './Accueil';
+import { AideProjet } from './Apprendre';
 import { montantRetenu } from './Estimation';
 
 const PAGES = [['projets', 'Projets'], ['projets/clients', 'Clients'], ['projets/actions', 'Actions'], ['projets/echeances', 'Échéances']] as const;
@@ -44,7 +46,7 @@ function Projets() {
           return <section key={ph.id} className={phase === ph.id ? '' : 'hors-tel'} aria-label={ph.nom}><h2 className="hors-tel">{ph.nom} <span className="gris">{l.length}</span></h2><p className="aide">{ph.etapes}</p>
             <div style={{ marginTop: 12 }}>{l.map((p) => <CarteProjet key={p.id} p={p} />)}{!l.length && <p className="projet gris">Aucun projet dans cette phase.</p>}</div></section>;
         })}</div></div>}
-      {finis.length > 0 && <details><summary>Projets terminés et perdus ({finis.length})</summary><ul className="liste">{finis.map((p) => <li key={p.id}><a className="rang" href={lien('projet', p.id)}><span><strong>{d.clients.find((c) => c.id === p.clientId)?.nom}</strong>, {nomOffre(p.offre).toLowerCase()}</span><span>{p.statut === 'perdu' ? `Perdu. ${p.motifPerte ?? ''}` : 'En contrat'}</span></a></li>)}</ul></details>}
+      {finis.length > 0 && <details><summary>Projets terminés et perdus ({finis.length})</summary><ul className="liste">{finis.map((p) => <li key={p.id}><a className="rang" href={lien('projet', p.id)}><span><strong>{d.clients.find((c) => c.id === p.clientId)?.nom}</strong>, {enPhrase(nomOffre(p.offre))}</span><span>{p.statut === 'perdu' ? `Perdu. ${p.motifPerte ?? ''}` : 'En contrat'}</span></a></li>)}</ul></details>}
     </>
   );
 }
@@ -72,13 +74,13 @@ export function FicheProjet({ id }: { id: string }) {
   const actions = d.actions.filter((x) => x.projetId === p.id), modif = () => { ouvrir({ type: 'projet', id }); };
   const cocher = (cle: string) => { void modifier([poser('projets', { ...p, points: p.points.includes(cle) ? p.points.filter((x) => x !== cle) : [...p.points, cle] })], true); };
   const estimations = d.estimations.filter((x) => x.projetId === p.id);
-  // Une estimation survit à son projet : elle redevient libre.
-  const supprimer = async () => { if (await modifier([...actions.map((x) => retirer('actions', x.id)), ...estimations.map((x) => poser('estimations', { ...x, projetId: undefined })), retirer('projets', p.id)])) aller('projets'); };
+  // Une estimation et un exercice survivent à leur projet : ils redeviennent libres.
+  const supprimer = async () => { if (await modifier([...actions.map((x) => retirer('actions', x.id)), ...estimations.map((x) => poser('estimations', { ...x, projetId: undefined })), ...detacher(d, [p.id]), retirer('projets', p.id)])) aller('projets'); };
   return (
     <div className="pile large">
       <div className="pile">
         <p><a href={lien('projets')}>Projets</a> › {ouvert ? ph.nom : p.statut === 'perdu' ? 'Perdu' : 'En contrat'}</p>
-        <h1>{c?.nom} : {nomOffre(p.offre).toLowerCase()}</h1>
+        <h1>{c?.nom} : {enPhrase(nomOffre(p.offre))}</h1>
         {r !== undefined && <p className="ligne"><span className="grand">{fEuros(r)}</span><span>de revenu Azure par mois</span></p>}
         {p.statut === 'perdu' && <p><strong>Projet perdu.</strong> Motif : {p.motifPerte}</p>}
         {ouvert && p.echeance && p.echeance < auj && <p className="retard">Échéance du projet : {fDelai(p.echeance, auj).toLowerCase()}</p>}
@@ -106,6 +108,7 @@ export function FicheProjet({ id }: { id: string }) {
           <section className="pile"><h2>{estimations.length ? 'Estimation Azure' : 'Pas encore estimé'}</h2>
             {estimations.length > 0 && <ul className="liste">{estimations.map((x) => { const m = montantRetenu(x); return <li key={x.id}><a className="rang" href={lien('estimation', x.id)}><span><strong>{x.nom}</strong><br /><span className="gris">version {x.version}</span></span><span>{m === undefined ? 'À compléter' : `${fEuros(m)} / mois`}</span></a></li>; })}</ul>}
             <div><button type="button" onClick={() => { ouvrir({ type: 'estimation', projetId: p.id }); }}>{estimations.length ? 'Nouvelle estimation' : 'Estimer ce projet'}</button></div></section>
+          <AideProjet p={p} />
           {p.passages.length > 0 && <details><summary>Historique</summary><ul className="liste">{p.passages.map((x, i) => <li key={i}>{fJour(x.le)} : {x.vers}{x.raison && <span className="gris">. {x.raison}</span>}</li>)}</ul></details>}
         </div>
       </div>
@@ -119,7 +122,7 @@ export function ListeActions({ actions, avecProjet = false }: { actions: Action[
     const p = avecProjet && a.projetId ? d.projets.find((x) => x.id === a.projetId) : undefined, qui = d.revendeur.equipe.find((e) => e.id === a.responsableId)?.nom, faite = a.statut === 'faite';
     return <li key={a.id} className="ligne" style={{ flexWrap: 'nowrap' }}>
       <input type="checkbox" checked={faite} aria-label={`Fait : ${a.titre}`} onChange={() => { void modifier([poser('actions', { ...a, statut: faite ? 'ouverte' : 'faite', faiteLe: faite ? undefined : auj })], true); }} />
-      <button type="button" className="rang" onClick={() => { ouvrir({ type: 'action', id: a.id }); }}><span><strong>{a.titre}</strong><br /><span className="gris">{[p && `${d.clients.find((c) => c.id === p.clientId)?.nom ?? ''}, ${nomOffre(p.offre).toLowerCase()}`, qui, SERVICES.find(([s]) => s === a.service)?.[1]].filter(Boolean).join(' · ')}</span></span>
+      <button type="button" className="rang" onClick={() => { ouvrir({ type: 'action', id: a.id }); }}><span><strong>{a.titre}</strong><br /><span className="gris">{[p && `${d.clients.find((c) => c.id === p.clientId)?.nom ?? ''}, ${enPhrase(nomOffre(p.offre))}`, qui, SERVICES.find(([s]) => s === a.service)?.[1]].filter(Boolean).join(' · ')}</span></span>
         <span className={!faite && a.date < auj ? 'retard' : 'gris'} style={{ textAlign: 'right' }}>{faite ? 'Fait' : fDelai(a.date, auj)}</span></button></li>;
   };
   const o = actions.filter((a) => a.statut === 'ouverte').sort((a, b) => a.date.localeCompare(b.date)), f = actions.filter((a) => a.statut === 'faite').sort((a, b) => (b.faiteLe ?? '').localeCompare(a.faiteLe ?? ''));

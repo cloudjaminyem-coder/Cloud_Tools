@@ -5,10 +5,12 @@ import { fEuros, fJour, fNombre, pluriel } from '../../calculs/format';
 import { composerPitch, nomCouleur, nomPoste, reconnaitre, texteDuPitch, type Courriel } from '../../calculs/pitch';
 import { soigner } from '../../calculs/typographie';
 import { CERTIFICATIONS } from '../../contenus/certifications';
+import { CHECKLISTS } from '../../contenus/checklists';
 import { FICHES, ID_OFFRES, estIdOffre, type IdOffre } from '../../contenus/fiches';
-import { OFFRES, nomOffre } from '../../contenus/offres';
+import { OFFRES, enPhrase, nomOffre } from '../../contenus/offres';
 import { COULEURS, POSTES, QUESTIONS_DISC, type Couleur, type Poste } from '../../contenus/pitchs';
 import { REGLES, type Regle } from '../../contenus/regles';
+import { servicesDeLOffre } from '../../contenus/services';
 import { useDossier, useMagasin } from '../../etat/Magasin';
 import { useFenetre } from '../fenetre';
 import { aller, lien } from '../navigation';
@@ -30,7 +32,7 @@ export function BlocCourriel({ c }: { c: Courriel }) {
   );
 }
 
-export const SourceRegle = ({ r }: { r: Regle }) => <small className="gris">Source : <a href={r.lien} target="_blank" rel="noreferrer">{r.source}</a>, consultée le {fJour(r.consulteLe)}, {r.statut}.</small>;
+export const SourceRegle = ({ r }: { r: Pick<Regle, 'source' | 'lien' | 'consulteLe' | 'statut'> }) => <small className="gris">Source : <a href={r.lien} target="_blank" rel="noreferrer">{r.source}</a>, consultée le {fJour(r.consulteLe)}, {r.statut}.</small>;
 
 const Objections = ({ l }: { l: [string, string][] }) => <ul className="liste">{l.map(([o, r]) => <li key={o}><strong>{`«\u00a0${o}\u00a0»`}</strong><p>{r}</p></li>)}</ul>;
 
@@ -73,7 +75,7 @@ function Reconnaitre({ choisir }: { choisir: (c: Couleur) => void }) {
 }
 
 function Resultat({ poste, couleur, offre, rappel }: { poste: Poste; couleur: Couleur; offre: IdOffre; rappel: React.ReactNode }) {
-  const p = composerPitch(poste, couleur, offre), titre = `Pitch ${nomOffre(offre).toLowerCase()} pour ${unPoste(poste)}, profil ${nomCouleur(couleur).toLowerCase()}`;
+  const p = composerPitch(poste, couleur, offre), titre = `Pitch ${enPhrase(nomOffre(offre))} pour ${unPoste(poste)}, profil ${nomCouleur(couleur).toLowerCase()}`;
   return (
     <div className="pile large">
       <div className="pile"><Fil page="Pitch" /><h1>Votre pitch pour {unPoste(poste)}</h1>{rappel}</div>
@@ -119,7 +121,9 @@ export function FicheOffre({ id }: { id: string }) {
           <div className="pile large">
             <section className="pile"><h2>{clients.length ? `${pluriel(clients.length, 'client')} à appeler` : 'Aucun client repéré'}</h2>{clients.length ? <><ul className="liste">{clients.slice(0, 8).map((c) => <li key={c.id}><a href={lien('client', c.id)}>{c.nom}</a></li>)}</ul><p className="aide">{clients.length > 8 && `Et ${clients.length - 8} de plus. `}Leur secteur correspond à l'offre, et ils n'ont pas ce projet en cours.</p></> : <p className="aide">Le repérage utilise le secteur de vos clients. Complétez-le sur leur fiche.</p>}</section>
             <section className="pile"><h2>À qui la proposer</h2><p>{f.cible}</p><h3>Déclics d'achat</h3><ul className="liste">{f.declics.map((x) => <li key={x}>{x}</li>)}</ul>{id === 'migration' && <SourceRegle r={REGLES.windows2016} />}{id === 'bdd' && <SourceRegle r={REGLES.sql2016} />}</section>
-            <section className="pile"><h2>Certifications utiles</h2><ul>{o.certs.map((k) => CERTIFICATIONS.find((c) => c.id === k)).map((c) => c && <li key={c.id}>{c.nom}, {c.titre}</li>)}</ul><small className="gris">{REGLES.examens.texte}</small></section>
+            <section className="pile"><h2>Certifications utiles</h2><ul>{o.certs.map((k) => CERTIFICATIONS.find((c) => c.id === k)).map((c) => c && <li key={c.id}><a href={c.lien} target="_blank" rel="noreferrer">{c.nom}</a>, {c.titre}</li>)}</ul><small className="gris">{REGLES.examens.texte}</small></section>
+            <section className="pile"><h2>Dans Azure</h2><details><summary>Points à mettre en place ({CHECKLISTS[id].length})</summary><ul className="liste">{soigner(CHECKLISTS[id]).map(([cle, t]) => <li key={cle}>{t}</li>)}</ul><p className="aide">Ils se cochent dans la fiche de chaque projet.</p></details>
+              <ul className="liens">{servicesDeLOffre(id).map((s) => <li key={s.id}><a href={lien('fiche', s.id)}>{s.nom}</a></li>)}</ul></section>
           </div>
         </div></>}
     </div>
@@ -144,7 +148,7 @@ export function TeteCommerce() {
 export function OffresCommerce() {
   const d = useDossier(), r = reponses(d).valeurs, connu = !!r.metier, l = offresPrioritaires(r), ordre = connu ? l : ID_OFFRES.flatMap((id) => l.find((o) => o.id === id) ?? []);
   return (
-    <section className="pile"><h2>{connu ? `À vendre en premier : ${ordre[0]?.nom.toLowerCase() ?? ''}` : 'Huit offres à proposer'}</h2>
+    <section className="pile"><h2>{connu ? `À vendre en premier : ${enPhrase(ordre[0]?.nom ?? '')}` : 'Huit offres à proposer'}</h2>
       {!connu && <p className="aide">Indiquez votre métier dans le <a href={lien('diagnostic', 'entreprise')}>diagnostic</a> pour les classer.</p>}
       <ol className="liste">{ordre.map((x, i) => <li key={x.id}><a className="rang" href={lien('offre', x.id)}><span><strong>{x.nom}</strong>{connu && i < 3 && <><br /><span className="gris">{x.raisons.length ? x.raisons.join(', ') : x.promesse}</span></>}</span>{connu && <span className="nombre">{x.score} sur 100</span>}</a></li>)}</ol></section>
   );
@@ -153,6 +157,6 @@ export function OffresCommerce() {
 export function Declics() {
   return (
     <section className="pile"><h2>Deux raisons d'appeler maintenant</h2>
-      <ul className="liste">{([['windows2016', 'Windows Server 2016', 'migration'], ['sql2016', 'SQL Server 2016', 'bdd']] as const).map(([k, t, o]) => <li key={k} className="pile serre"><h3>{t}</h3><p>{REGLES[k].texte}</p><SourceRegle r={REGLES[k]} /><p><a href={lien('offre', o)}>Voir l'offre {nomOffre(o).toLowerCase()}</a></p></li>)}</ul></section>
+      <ul className="liste">{([['windows2016', 'Windows Server 2016', 'migration'], ['sql2016', 'SQL Server 2016', 'bdd']] as const).map(([k, t, o]) => <li key={k} className="pile serre"><h3>{t}</h3><p>{REGLES[k].texte}</p><SourceRegle r={REGLES[k]} /><p><a href={lien('offre', o)}>Voir l'offre {enPhrase(nomOffre(o))}</a></p></li>)}</ul></section>
   );
 }

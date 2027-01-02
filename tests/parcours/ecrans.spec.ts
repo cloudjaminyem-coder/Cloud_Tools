@@ -2,8 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { aller, demarrer } from './outils';
 
-const ECRANS = ['accueil', 'projets', 'projets/clients', 'projets/actions', 'projets/echeances', 'equipes/direction', 'equipes/commerce', 'equipes/marketing', 'equipes/technique', 'diagnostic/entreprise', 'diagnostic/competences', 'diagnostic/partenariats', 'outils', 'outils/import', 'outils/sauvegarde', 'outils/estimations', 'outils/audits', 'outils/suivi', 'outils/score', 'outils/scenarios', 'outils/incentives', 'outils/marge', 'apprendre', 'reglages', 'pitch', 'pitch/daf', 'pitch/daf/bleu', 'pitch/daf/bleu/migration', 'pitch/chef/jaune/ia', 'offre/migration', 'offre/bdd'];
-const FICHES = ['projet/ex-p1', 'projet/ex-p3', 'client/ex-c5', 'estimation/ex-e10', 'audit/ex-u1'];
+const ECRANS = ['accueil', 'projets', 'projets/clients', 'projets/actions', 'projets/echeances', 'equipes/direction', 'equipes/commerce', 'equipes/marketing', 'equipes/technique', 'diagnostic/entreprise', 'diagnostic/competences', 'diagnostic/partenariats', 'outils', 'outils/import', 'outils/sauvegarde', 'outils/estimations', 'outils/audits', 'outils/suivi', 'outils/score', 'outils/scenarios', 'outils/incentives', 'outils/marge', 'apprendre', 'apprendre/fiches', 'apprendre/programmes', 'apprendre/glossaire', 'fiche/machines', 'fiche/accueil', 'module/modele', 'module/accueil', 'reglages', 'pitch', 'pitch/daf', 'pitch/daf/bleu', 'pitch/daf/bleu/migration', 'pitch/chef/jaune/ia', 'offre/migration', 'offre/bdd'];
+const FICHES = ['projet/ex-p1', 'projet/ex-p3', 'client/ex-c5', 'estimation/ex-e10', 'audit/ex-u1', 'module/bases'];
 
 async function controler(page: Page, nom: string) {
   const exces = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

@@ -74,7 +74,9 @@ export function FournisseurMagasin({ children }: { children: ReactNode }) {
     try {
       await ecrire(depot.current);
       if (!aussitot) poserDonnees(suite());
-      setEtat('enregistré'); setErreur('');
+      // Deux modifications rapprochées : « Enregistré » attend la dernière.
+      if (enCours.current === 1) setEtat('enregistré');
+      setErreur('');
       if (!reglagesCourants.current.modifieDepuis) regler({ modifieDepuis: jourLocal(new Date()) });
       return true;
     } catch {
