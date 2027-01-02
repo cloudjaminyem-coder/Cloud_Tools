@@ -69,6 +69,9 @@ export function creerExemple(auj: string): Donnees {
     { id: 'k3', type: 'réservation', ressource: 'Réservation de 2025', quantite: 1, cout: 140, usage: 60, fait: false },
     { id: 'k4', type: 'snapshot', ressource: 'Copies avant migration', quantite: 1, fait: false },
   ] });
+  const fini = (module: string, projetId: string, reponse: string) => d.progressions.push({ id: `${rid}|${module}`, revendeurId: rid, module, le: auj, projetId, reponse });
+  fini('bases', 'ex-p1', 'Vos serveurs quittent le local. Vos équipes ouvrent les mêmes applications. Nous surveillons et nous sauvegardons chaque nuit.');
+  fini('declics', 'ex-p2', "Questionnaire d'assurance reçu. Première question : à quand remonte votre dernier test de restauration ?");
   for (let m = 5; m >= 0; m--) for (const [g, a] of [['Ingram Micro', 1500], ['ALSO', 800], ['TD SYNNEX (ex-Tech Data)', 590]] as const) {
     const mois = plusMois(dernier, -m), achat = a + (5 - m) * 20;
     d.achatsVentes.push({ id: `${rid}|${mois}|${g}`, revendeurId: rid, mois, grossiste: g, achat: c(achat, 'importé'), vente: c(Math.round(achat * (g === 'ALSO' ? 1.14 : 1.11)), 'importé') });

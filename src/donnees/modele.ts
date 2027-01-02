@@ -4,7 +4,7 @@ import { z } from 'zod';
 z.config({ jitless: true });
 
 /** Version du format des données. À augmenter avec une migration dans migrations.ts. */
-export const VERSION = 3;
+export const VERSION = 4;
 
 const jour = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const mois = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
@@ -41,6 +41,8 @@ export const sProjet = z.object({
   consommation: sChiffre.optional(), contrat: sChiffre.optional(), forfait: sChiffre.optional(),
   responsableId: id.optional(), echeance: jour.optional(), risques: texte,
   motifPerte: texte.optional(), creeLe: jour, signeLe: jour.optional(), livreLe: jour.optional(),
+  /** Points Azure cochés, voir contenus/checklists.ts. */
+  checklist: z.array(texte).optional(),
 });
 export const sAchatVente = z.object({ id, revendeurId: id, mois, grossiste: texte, achat: sChiffre.optional(), vente: sChiffre.optional() });
 export const sEcheance = z.object({
@@ -88,11 +90,13 @@ export const sConstat = z.object({
   economie: z.number().optional(), fait: z.boolean(),
 });
 export const sAudit = z.object({ id, revendeurId: id, clientId: id, le: jour, constats: z.array(sConstat).max(1000) });
+/** Module de formation terminé, avec la réponse à l'exercice. Identifiant : « revendeur|module ». */
+export const sProgression = z.object({ id, revendeurId: id, module: texte, le: jour, projetId: id.optional(), reponse: texte });
 
 export const sDonnees = z.object({
   revendeurs: z.array(sRevendeur), clients: z.array(sClient), consommations: z.array(sConsommation), projets: z.array(sProjet),
   achatsVentes: z.array(sAchatVente), echeances: z.array(sEcheance), actions: z.array(sAction),
-  campagnes: z.array(sCampagne), estimations: z.array(sEstimation), audits: z.array(sAudit),
+  campagnes: z.array(sCampagne), estimations: z.array(sEstimation), audits: z.array(sAudit), progressions: z.array(sProgression),
 });
 
 export type Origine = z.infer<typeof sOrigine>;
@@ -114,12 +118,13 @@ export type Estimation = z.infer<typeof sEstimation>;
 export type IdVersion = Estimation['version'];
 export type Constat = z.infer<typeof sConstat>;
 export type Audit = z.infer<typeof sAudit>;
+export type Progression = z.infer<typeof sProgression>;
 export type Donnees = z.infer<typeof sDonnees>;
 export type Collection = keyof Donnees;
 
-export const COLLECTIONS: Collection[] = ['revendeurs', 'clients', 'consommations', 'projets', 'achatsVentes', 'echeances', 'actions', 'campagnes', 'estimations', 'audits'];
+export const COLLECTIONS: Collection[] = ['revendeurs', 'clients', 'consommations', 'projets', 'achatsVentes', 'echeances', 'actions', 'campagnes', 'estimations', 'audits', 'progressions'];
 
-export const donneesVides = (): Donnees => ({ revendeurs: [], clients: [], consommations: [], projets: [], achatsVentes: [], echeances: [], actions: [], campagnes: [], estimations: [], audits: [] });
+export const donneesVides = (): Donnees => ({ revendeurs: [], clients: [], consommations: [], projets: [], achatsVentes: [], echeances: [], actions: [], campagnes: [], estimations: [], audits: [], progressions: [] });
 
 export const ROLES = ['dirigeant', 'commercial', 'technique', 'marketing', 'distributeur'] as const;
 export const sReglages = z.object({
@@ -144,6 +149,6 @@ export function dossierDe(d: Donnees, revendeurId: string | undefined): Dossier 
   return {
     revendeur, clients: garder(d.clients), consommations: garder(d.consommations), projets: garder(d.projets),
     achatsVentes: garder(d.achatsVentes), echeances: garder(d.echeances), actions: garder(d.actions), campagnes: garder(d.campagnes),
-    estimations: garder(d.estimations), audits: garder(d.audits),
+    estimations: garder(d.estimations), audits: garder(d.audits), progressions: garder(d.progressions),
   };
 }

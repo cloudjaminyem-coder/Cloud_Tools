@@ -125,6 +125,10 @@ summary { cursor: pointer; min-height: 44px; display: flex; align-items: center;
 .reperes { display: flex; flex-wrap: wrap; gap: 20px 48px; }
 .etapes { counter-reset: etape; } .etapes li { counter-increment: etape; } .etapes li::before { content: counter(etape) '. '; font-weight: 700; }
 
+/* Apprendre */
+.liens { display: flex; flex-wrap: wrap; gap: 0 20px; } .liens a { display: inline-flex; align-items: center; min-height: 44px; }
+.glossaire > div { border-top: 1px solid var(--filet); padding: 14px 0; } .glossaire dt { font: 850 21px/1.1 var(--titre); margin-bottom: 4px; }
+
 /* Graphique en barres */
 .barres { display: flex; align-items: flex-end; gap: 2px; height: 180px; border-bottom: 1.5px solid var(--encre); }
 .barres > span { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; }

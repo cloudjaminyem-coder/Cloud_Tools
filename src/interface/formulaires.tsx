@@ -3,13 +3,14 @@ import { moisDe, estJour, plusJours } from '../calculs/dates';
 import { entonnoir, hypotheses, reponses } from '../calculs/diagnostic';
 import { fenetreIncentive } from '../calculs/echeances';
 import { fEuros, fJour } from '../calculs/format';
+import { detacher } from '../calculs/formation';
 import { lireMois } from '../calculs/importation';
 import { avancer, pointsManquants, prochaineAction } from '../calculs/projets';
 import { revenu } from '../calculs/revenu';
 import { GROSSISTES } from '../contenus/grossistes';
 import { SECTEURS } from '../contenus/listes';
 import { FORMATS } from '../contenus/marketing';
-import { OFFRES, nomOffre } from '../contenus/offres';
+import { OFFRES, enPhrase, nomOffre } from '../contenus/offres';
 import { defPhase } from '../contenus/phases';
 import { REGLES } from '../contenus/regles';
 import { SERVICES } from '../contenus/roles';
@@ -115,7 +116,7 @@ export function FormClient({ id }: { id?: string }) {
     if (!c) return;
     const projets = d.projets.filter((p) => p.clientId === c.id);
     const ok = await modifier([
-      ...d.actions.filter((a) => projets.some((p) => p.id === a.projetId)).map((a) => retirer('actions', a.id)), ...projets.map((p) => retirer('projets', p.id)),
+      ...d.actions.filter((a) => projets.some((p) => p.id === a.projetId)).map((a) => retirer('actions', a.id)), ...detacher(d, projets.map((p) => p.id)), ...projets.map((p) => retirer('projets', p.id)),
       ...d.estimations.filter((e) => projets.some((p) => p.id === e.projetId)).map((e) => poser('estimations', { ...e, projetId: undefined })), ...d.audits.filter((a) => a.clientId === c.id).map((a) => retirer('audits', a.id)),
       ...d.consommations.filter((x) => x.clientId === c.id).map((x) => retirer('consommations', x.id)), retirer('clients', c.id)]);
     if (ok) { fermer(); aller('projets', 'clients'); }
@@ -176,7 +177,7 @@ export function FormAction({ id, projetId, service }: { id?: string; projetId?: 
           <Champ nom="date" libelle="Date" type="date" defaut={a?.date ?? plusJours(auj, 7)} />
           <Champ nom="responsable" libelle="Responsable" liste={d.revendeur.equipe.map((e) => e.nom)} defaut={d.revendeur.equipe.find((e) => e.id === a?.responsableId)?.nom} />
           <Champ nom="service" libelle="Service" defaut={a?.service ?? service ?? 'commerce'} options={SERVICES} />
-          <Champ nom="projet" libelle="Projet" defaut={a?.projetId ?? projetId ?? ''} options={[['', 'Aucun projet'], ...d.projets.filter((p) => p.statut !== 'perdu' || p.id === a?.projetId).map((p) => [p.id, `${nom.get(p.clientId) ?? ''}, ${nomOffre(p.offre).toLowerCase()}`] as const)]} />
+          <Champ nom="projet" libelle="Projet" defaut={a?.projetId ?? projetId ?? ''} options={[['', 'Aucun projet'], ...d.projets.filter((p) => p.statut !== 'perdu' || p.id === a?.projetId).map((p) => [p.id, `${nom.get(p.clientId) ?? ''}, ${enPhrase(nomOffre(p.offre))}`] as const)]} />
         </div>
         <Champ nom="resultat" libelle="Résultat attendu" defaut={a?.resultat} />
       </Formulaire>

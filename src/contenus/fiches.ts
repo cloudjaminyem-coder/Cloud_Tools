@@ -25,7 +25,7 @@ export const FICHES: Record<IdOffre, FicheVente> = {
       ["Le cloud coûte plus cher.", "Comparons sur cinq ans : matériel, énergie, licences, maintenance et temps d'arrêt. On dimensionne au réel, puis on réserve les machines stables pour réduire la facture."],
       ["Je veux garder mes données ici.", "On choisit ensemble la région d'hébergement, France Centre par exemple, et on écrit noir sur blanc qui accède à quoi."],
     ],
-    etapes: ["Inventorier et mesurer avec Azure Migrate", "Poser la zone d'accueil : réseau, identités, budgets, sauvegarde", "Migrer un serveur pilote et valider avec les utilisateurs", "Basculer par lots, hors heures ouvrées", "Ajuster la taille des machines et réserver après 30 jours", "Passer en contrat d'exploitation"],
+    etapes: ["Inventorier et mesurer avec Azure Catalyst (ex-Azure Migrate)", "Poser la zone d'accueil : réseau, identités, budgets, sauvegarde", "Migrer un serveur pilote et valider avec les utilisateurs", "Basculer par lots, hors heures ouvrées", "Ajuster la taille des machines et réserver après 30 jours", "Passer en contrat d'exploitation"],
   },
   pra: {
     cible: "Tout client dont la sauvegarde reste dans le même bâtiment que le serveur.",

@@ -16,8 +16,11 @@ function versCampagnes(d: Record<string, unknown>): Record<string, unknown> {
 /** Version 3 : estimations Azure et audits de coûts. */
 const versChiffrage: Migration = (d) => ({ ...d, estimations: [], audits: [] });
 
+/** Version 4 : progression dans les parcours de formation. */
+const versFormation: Migration = (d) => ({ ...d, progressions: [] });
+
 /** Clé : version de départ. */
-export const MIGRATIONS: Record<number, Migration> = { 1: versCampagnes, 2: versChiffrage };
+export const MIGRATIONS: Record<number, Migration> = { 1: versCampagnes, 2: versChiffrage, 3: versFormation };
 
 export class DonneesIllisibles extends Error {}
 

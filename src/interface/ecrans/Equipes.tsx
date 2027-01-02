@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { plusJours } from '../../calculs/dates';
 import { actionsProposees, contratsDe, decisions, hypotheses, notes, profil, reponses, trajectoire, CLES_TRAJECTOIRE, SCENARIOS, type Scenario } from '../../calculs/diagnostic';
 import { fEuros, fNombre, pluriel } from '../../calculs/format';
+import { avancementChecklist } from '../../calculs/formation';
 import { objectifs } from '../../calculs/objectifs';
 import { ecart, revenu } from '../../calculs/revenu';
 import { etapeDe, nomChamp } from '../../contenus/diagnostic';
+import { enPhrase, nomOffre } from '../../contenus/offres';
 import { REGLES } from '../../contenus/regles';
 import { HORIZONS, STYLES } from '../../contenus/profils';
 import { ROLES_DEF, SERVICES } from '../../contenus/roles';
@@ -90,6 +92,15 @@ function PlanPropose({ service }: { service?: Service }) {
   );
 }
 
+function PointsAzure() {
+  const d = useDossier();
+  const l = d.projets.filter((p) => p.statut === 'ouvert').flatMap((p) => { const c = avancementChecklist(p); return c ? [{ p, ...c }] : []; }).sort((a, b) => b.total - b.faits - (a.total - a.faits)), reste = l.reduce((s, x) => s + x.total - x.faits, 0);
+  return (
+    <section className="pile"><h2>{reste ? `${pluriel(reste, 'point')} Azure à mettre en place` : 'Points Azure à mettre en place'}</h2>
+      {l.length > 0 ? <ul className="liste">{l.map(({ p, faits, total }) => <li key={p.id}><a className="rang" href={lien('projet', p.id)}><span><strong>{d.clients.find((c) => c.id === p.clientId)?.nom}</strong>, {enPhrase(nomOffre(p.offre))}</span><span>{faits} sur {total}</span></a></li>)}</ul> : <p className="aide">La checklist de chaque offre apparaît ici dès qu'un projet est ouvert.</p>}</section>
+  );
+}
+
 function ServiceSimple({ service }: { service: Service }) {
   const d = useDossier(), { auj } = useMagasin(), { ouvrir } = useFenetre(), o = objectifs(d, auj).lignes.find((l) => l.service === service), r = reponses(d).valeurs, n = notes(r)[service];
   const certifs = d.echeances.filter((e) => e.type === 'certification' && !e.fait).sort((a, b) => a.date.localeCompare(b.date));
@@ -102,6 +113,6 @@ function ServiceSimple({ service }: { service: Service }) {
           {service === 'commerce' && <OffresCommerce />}
           {service === 'technique' && <section className="pile"><h2>{certifs.length ? pluriel(certifs.length, 'examen prévu', 'examens prévus') : 'Aucun examen prévu'}</h2><ul>{certifs.map((c) => <li key={c.id}>{c.titre}</li>)}</ul><p className="aide">{REGLES.examens.texte} <a href={REGLES.examens.lien} target="_blank" rel="noreferrer">{REGLES.examens.source}</a>.</p><div><button type="button" onClick={() => { ouvrir({ type: 'echeance' }); }}>Ajouter une date d'examen</button></div></section>}
           <section><NoteServiceLigne nom={SERVICES.find(([s]) => s === service)?.[1] ?? ''} n={n} /></section></div></div>
-      <PlanPropose service={service} />{service === 'technique' && <div className="deux"><ChargeEquipe /><ScoreResume /></div>}</>
+      <PlanPropose service={service} />{service === 'technique' && <><div className="deux"><ChargeEquipe /><ScoreResume /></div><PointsAzure /></>}</>
   );
 }

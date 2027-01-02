@@ -25,3 +25,5 @@ export const OFFRES: Offre[] = [
 ];
 
 export const nomOffre = (id: string): string => OFFRES.find((o) => o.id === id)?.nom ?? "Autre projet";
+/** Un titre au milieu d'une phrase : seule la première lettre change, « Azure » garde sa majuscule. */
+export const enPhrase = (titre: string): string => titre.charAt(0).toLowerCase() + titre.slice(1);

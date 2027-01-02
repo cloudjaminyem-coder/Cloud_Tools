@@ -2,7 +2,7 @@ import { joursEntre } from '../../calculs/dates';
 import { ecrireCsv } from '../../calculs/csv';
 import { VERSIONS, aPrevoir, chiffrer, choisirTaille, csvEstimation, offreEngagement, tarif, type Famille, type VersionChiffree } from '../../calculs/estimation';
 import { fEuros, fJour, fNombre, pluriel } from '../../calculs/format';
-import { nomOffre } from '../../contenus/offres';
+import { enPhrase, nomOffre } from '../../contenus/offres';
 import { CALCULATEUR, PRIX, PRIX_ANCIENS_JOURS } from '../../contenus/prix';
 import { REGLES } from '../../contenus/regles';
 import { poser, retirer } from '../../donnees/depot';
@@ -64,7 +64,7 @@ export function FicheEstimation({ id }: { id: string }) {
           {t && !projet && <button type="button" onClick={() => { ouvrir({ type: 'estimation', id }); }}>Rattacher à un projet</button>}
           {!vide && <button type="button" onClick={() => { telecharger(`estimation-${e.nom.replace(/[^\p{L}\d]+/gu, '-').slice(0, 60)}.csv`, ecrireCsv(csvEstimation(e, versions, PRIX, rdv ? undefined : { remise })), 'text/csv'); }}>Exporter en CSV</button>}
         </div>
-        {reporte && projet && <p role="status">Ce montant est reporté dans le projet <a href={lien('projet', projet.id)}>{client?.nom}, {nomOffre(projet.offre).toLowerCase()}</a>.</p>}
+        {reporte && projet && <p role="status">Ce montant est reporté dans le projet <a href={lien('projet', projet.id)}>{client?.nom}, {enPhrase(nomOffre(projet.offre))}</a>.</p>}
       </div>
       {!vide && <div className="deux">
         <div className="pile large">

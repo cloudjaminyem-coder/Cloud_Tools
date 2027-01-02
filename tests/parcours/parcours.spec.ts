@@ -110,7 +110,7 @@ test('importer un fichier Excel d’achats et ventes, puis masquer en rendez-vou
 test('mode rendez-vous : ni marge, ni grossiste, ni autre revendeur, sur aucun écran', async ({ page }) => {
   await demarrer(page, 'rempli');
   await page.getByRole('button', { name: 'Mode rendez-vous' }).click();
-  for (const e of ['accueil', 'projets/clients', 'client/ex-c1', 'projet/ex-p1', 'equipes/direction', 'equipes/commerce', 'equipes/marketing', 'pitch', 'pitch/daf/bleu/data', 'offre/data', 'offre/migration', 'outils', 'outils/import', 'outils/estimations', 'estimation/ex-e10', 'outils/audits', 'audit/ex-u1', 'outils/suivi', 'outils/score', 'outils/scenarios', 'outils/incentives', 'outils/marge', 'reglages']) {
+  for (const e of ['accueil', 'projets/clients', 'client/ex-c1', 'projet/ex-p1', 'equipes/direction', 'equipes/commerce', 'equipes/marketing', 'pitch', 'pitch/daf/bleu/data', 'offre/data', 'offre/migration', 'outils', 'outils/import', 'outils/estimations', 'estimation/ex-e10', 'outils/audits', 'audit/ex-u1', 'outils/suivi', 'outils/score', 'outils/scenarios', 'outils/incentives', 'outils/marge', 'reglages', 'apprendre', 'apprendre/programmes', 'apprendre/fiches', 'apprendre/glossaire', 'fiche/engagements', 'fiche/couts', 'module/modele', 'module/bases']) {
     await aller(page, e);
     await page.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); });
     const t = await page.locator('body').innerText();
@@ -170,7 +170,7 @@ test('recherche, clavier et retour arrière', async ({ page }) => {
   await demarrer(page, 'rempli');
   await page.getByRole('button', { name: 'Rechercher' }).focus();
   await page.keyboard.press('Enter');
-  await page.getByLabel('Client, projet, action ou écran').fill('clinique modele');
+  await page.getByLabel(/^Client, projet, action/).fill('clinique modele');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Clinique Modèle');
@@ -360,4 +360,58 @@ test('calculateurs : remises enregistrées, hypothèses corrigées puis rendues'
   await expect(titre).not.toHaveText(avant);
   await page.getByRole('button', { name: 'Revenir aux valeurs proposées' }).click();
   await expect(titre).toHaveText(avant);
+});
+
+test('un module : exercice sur un vrai projet, progression gardée, réponse masquée en rendez-vous', async ({ page }) => {
+  await demarrer(page, 'rempli');
+  await aller(page, 'apprendre');
+  await expect(page.locator('.grand')).toHaveText('1');
+  await page.getByRole('link', { name: /^Continuer/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText("Comprendre d'où vient le revenu");
+  await page.getByRole('button', { name: 'Terminer le module' }).click();
+  await expect(page.getByRole('alert')).toContainText('Notez votre réponse');
+  await page.getByLabel('Projet choisi').selectOption('ex-p4');
+  await page.getByLabel('Le contrat à proposer, et son montant').fill('Contrat <b>postes</b> à 420 €');
+  await page.getByRole('button', { name: 'Terminer le module' }).click();
+  await expect(page.getByText('Contrat <b>postes</b> à 420 €')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('link', { name: /Cabinet Exemple/ })).toBeVisible();
+  await aller(page, 'apprendre');
+  await expect(page.locator('.grand')).toHaveText('2');
+  await page.getByLabel('Parcours affiché').selectOption('commercial');
+  await expect(page.getByText('sur 6')).toBeVisible();
+  // Le projet disparaît, l'exercice reste.
+  await aller(page, 'projet/ex-p4');
+  await page.getByRole('button', { name: 'Supprimer' }).click();
+  await page.getByRole('button', { name: 'Oui, supprimer' }).click();
+  await expect(page).toHaveURL(/projets$/);
+  await aller(page, 'module/modele');
+  await expect(page.getByText('Contrat <b>postes</b> à 420 €')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Cabinet Exemple/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Mode rendez-vous', exact: true }).click();
+  await expect(page.getByText('Contrat <b>postes</b>')).toHaveCount(0);
+});
+
+test('un projet de migration propose ses fiches et sa checklist', async ({ page }) => {
+  await demarrer(page, 'rempli');
+  await aller(page, 'projet/ex-p1');
+  await expect(page.getByRole('heading', { name: 'Checklist Azure : 0 sur 10' })).toBeVisible();
+  await page.getByText('Points à mettre en place').click();
+  await page.getByLabel('Budget et alerte de dépense créés').check();
+  await page.getByLabel('Liaison avec les bureaux testée').check();
+  await expect(page.getByRole('heading', { name: 'Checklist Azure : 2 sur 10' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Checklist Azure : 2 sur 10' })).toBeVisible();
+  await page.getByRole('link', { name: /Azure Catalyst/ }).click();
+  await expect(page.getByRole('link', { name: 'Page officielle Microsoft' })).toHaveAttribute('href', /learn\.microsoft\.com/);
+});
+
+test('un mot du glossaire se trouve depuis la recherche', async ({ page }) => {
+  await demarrer(page, 'vide');
+  await page.getByRole('button', { name: 'Rechercher' }).click();
+  await page.getByRole('searchbox').fill('RTO');
+  await page.getByRole('dialog').getByRole('button', { name: /RTO/ }).click();
+  await expect(page.getByText("Le temps d'arrêt que le client accepte")).toBeVisible();
+  await page.getByLabel('Chercher un mot').fill('zzz');
+  await expect(page.getByText('Aucun résultat')).toBeVisible();
 });
